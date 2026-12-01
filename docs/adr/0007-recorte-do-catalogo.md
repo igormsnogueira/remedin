@@ -1,4 +1,4 @@
-# 0007 — Recorte do catálogo e da busca
+# ADR 0007: Recorte do catálogo e da busca
 
 **Status:** aceita · **Data:** 08/08/2026
 
@@ -28,7 +28,7 @@ A ficha declara o que falta, em vez de esconder o produto:
 | Situação | Quantos | O que a ficha diz |
 |---|---|---|
 | Completo | 5.021 | Preço, finalidade, exigência de receita |
-| Sem preço na CMED | 2.053 | "Sem preço publicado pela CMED" — sem informação clínica |
+| Sem preço na CMED | 2.053 | "Sem preço publicado pela CMED", sem informação clínica |
 | Só apresentação hospitalar | 1.331 | Preço Fábrica, com aviso de uso restrito a hospital |
 | Não comercializado no último ano | 1.873 | "Sem registro de comercialização desde 2025" |
 | Registro inativo com preço vigente | 708 | Preço, com aviso de que o registro consta como inativo |
@@ -36,11 +36,11 @@ A ficha declara o que falta, em vez de esconder o produto:
 
 Os 24 números de registro fora do padrão de 9 dígitos ficam de fora: foi testado preencher com zero à esquerda e nenhum passou a casar com preço, então são dado corrompido, não zero perdido.
 
-## Por quê
+## Justificativa
 
 Achar o medicamento e descobrir que falta preço é informação útil. Não achar não é.
 
-O produto se apresenta como derivado de fontes oficiais, então expor a discordância entre elas — em vez de escolher uma em silêncio — é mais honesto e mais defensável. O usuário decide o que fazer com a informação de que a CMED publica preço para um registro que a ANVISA dá como inativo.
+O produto se apresenta como derivado de fontes oficiais, então expor a discordância entre elas, em vez de escolher uma sem avisar, é mais transparente e mais defensável. O usuário decide o que fazer com a informação de que a CMED publica preço para um registro que a ANVISA dá como inativo.
 
 Os rótulos também protegem contra a decepção mais provável do produto: alguém encontra um medicamento descontinuado com preço e conclui que o site está errado.
 

@@ -1,4 +1,4 @@
-# Análise — Base de Medicamentos Registrados (ANVISA)
+# Análise: Base de Medicamentos Registrados (ANVISA)
 
 Rodada em 02/08/2026 sobre o CSV baixado no mesmo dia (43.397 linhas). Pergunta: o que essa base sustenta, antes de modelar o domínio.
 
@@ -55,7 +55,7 @@ Duas perguntas decidem o desenho do agregado `Medicamento`: quantas linhas não 
 | Gases Medicinais | 96 | 100% |
 | FITOTER?PICO (grafia quebrada) | 86 | 100% |
 | Radiofármaco | 69 | 24,6% |
-| Dinamizado (minúsculo), Fitoterápico e outras 8 | — | 0% |
+| Dinamizado (minúsculo), Fitoterápico e outras 8 | 0 | 0% |
 
 A hipótese cai por dois motivos:
 
@@ -68,7 +68,7 @@ O padrão aponta para um lote antigo com dois defeitos juntos: categoria corromp
 
 ### O número se repete?
 
-32.629 linhas preenchidas para 32.626 valores distintos: sobram 3 linhas. O caso que olhei (`116540035`, produto BIMOXIN) tem 4 linhas com o mesmo número, idênticas em todas as colunas — ou seja, 3 linhas excedentes. Esse único caso explica a diferença inteira: **exatamente um número de registro se repete em toda a base**, e a repetição é linha duplicada no arquivo, não produto diferente.
+32.629 linhas preenchidas para 32.626 valores distintos: sobram 3 linhas. O caso que olhei (`116540035`, produto BIMOXIN) tem 4 linhas com o mesmo número, idênticas em todas as colunas, ou seja, 3 linhas excedentes. Esse único caso explica a diferença inteira: **exatamente um número de registro se repete em toda a base**, e a repetição é linha duplicada no arquivo, não produto diferente.
 
 Nesta base, cada linha válida é um produto completo. As apresentações existem, mas vêm da CMED: 2,88 por registro, cada uma com preço próprio (ver `analise-dados-cmed.md`). O agregado terá apresentações; elas não vêm daqui.
 
@@ -85,7 +85,7 @@ A seção 6 avisa que campos com zero à esquerda perdem o zero ao abrir o arqui
 - 24 dos 32.629 números de registro não têm 9 dígitos (variam de 1 a 10). São 0,07% da base. Como o cruzamento com preço usa 9 dígitos, esses 24 nunca casam com preço de qualquer forma.
 - Letra acentuada trocada por `?` (`FITOTER?PICO`, `N?O DECLARADO`) em `CATEGORIA_REGULATORIA` e `NOME_PRODUTO`. O caractere se perdeu antes da publicação, então nenhum encoding recupera. Normalizar os casos frequentes com dicionário fixo.
 
-Não há mojibake — o defeito em que um acento vira dois caracteres, tipo `Ã§` no lugar de `ç`. Ele só aparece lendo o arquivo com o encoding errado.
+Não há mojibake, o defeito em que um acento vira dois caracteres, como `Ã§` no lugar de `ç`. Ele só aparece lendo o arquivo com o encoding errado.
 
 ## Riscos e pendências
 

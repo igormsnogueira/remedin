@@ -1,4 +1,4 @@
-# 0010 — Equivalência por princípio ativo
+# ADR 0010: Equivalência por princípio ativo
 
 **Status:** aceita · **Data:** 03/09/2026
 
@@ -29,7 +29,7 @@ Sal, hidratação e sinônimo **não** são normalizados.
 
 A interface descreve o resultado como "medicamentos com o mesmo princípio ativo", e não como substituto. A escolha do que trocar é do farmacêutico ou do médico.
 
-## Por quê
+## Justificativa
 
 A chave resolve ordem, repetição e espaço, que são variação de escrita da mesma informação. Isso é seguro: o conjunto de substâncias é o mesmo, escrito de outro jeito.
 
@@ -39,7 +39,7 @@ Sal e sinônimo exigiriam um dicionário farmacêutico curado, e normalizar por 
 
 `DIPIRONA` e `DIPIRONA MONOIDRATADA` ficam em grupos separados, e a pessoa não vê uma como alternativa da outra. São 80 medicamentos onde a comparação seria útil e não aparece.
 
-A chave agrupa por princípio ativo, e não por dosagem nem por quantidade. A CMED descreve as duas dentro do texto da apresentação, sem campo próprio, e a lista de OMEPRAZOL traz 10 MG, 20 MG e 40 MG lado a lado, em embalagens de 7 e de 28 cápsulas. Comparar preço de caixa nessas condições dá um número errado — e número que o site afirma a pessoa acredita, diferente da lista, onde ela vê a apresentação. A ADR 0011 trata disso.
+A chave agrupa por princípio ativo, e não por dosagem nem por quantidade. A CMED descreve as duas dentro do texto da apresentação, sem campo próprio, e a lista de OMEPRAZOL traz 10 MG, 20 MG e 40 MG lado a lado, em embalagens de 7 e de 28 cápsulas. Comparar preço de caixa nessas condições produz um número errado, e um número calculado pelo site tende a ser aceito como verdadeiro, ao contrário da lista, em que a pessoa vê a apresentação. A ADR 0011 trata disso.
 
 A lista vem acompanhada de aviso para conferir dosagem e quantidade, e para confirmar a troca com o farmacêutico.
 

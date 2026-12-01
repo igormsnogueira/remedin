@@ -1,28 +1,28 @@
-# Arquitetura — diagramas C4
+# Arquitetura: diagramas C4
 
-O modelo C4 descreve um sistema em níveis de zoom. Aqui estão os dois primeiros:
+O modelo C4 descreve um sistema em níveis de detalhe. Este documento apresenta os dois primeiros níveis e a organização interna do código:
 
-- **Nível 1, Contexto:** o Remedin visto de fora, e com quem ele conversa.
-- **Nível 2, Container:** o que existe dentro do Remedin e como as partes se comunicam.
+- **Nível 1, Contexto:** o Remedin visto de fora e os sistemas com que ele se comunica.
+- **Nível 2, Contêineres:** as unidades que compõem o Remedin e como elas se comunicam.
 
-Os níveis 3 e 4 entram quando houver código.
-
-## Nível 1 — Contexto
+## Nível 1: Contexto
 
 ```mermaid
 flowchart TB
-    U(("Cidadão<br/>quer saber para que serve,<br/>se precisa de receita<br/>e quanto pode custar"))
+    U(("Cidadão<br/>quer saber para que serve,<br/>se exige receita<br/>e qual é o preço máximo"))
 
     R["Remedin<br/>Catálogo unificado de medicamentos<br/>registrados no Brasil"]
 
-    ANVISA["ANVISA<br/>Dados abertos de registro<br/>CSV, atualização mensal"]
-    CMED["CMED<br/>Lista de preços máximos<br/>CSV, atualização mensal"]
+    ANVISA["ANVISA<br/>Dados abertos de registro<br/>e lista de bulas"]
+    CMED["CMED<br/>Lista de preços máximos"]
+    DBIP["DB-IP<br/>Faixas de IP por estado"]
     BULA["Bulário Eletrônico<br/>Bula oficial em PDF"]
 
-    U -->|"Busca medicamento<br/>por nome ou princípio ativo"| R
+    U -->|"Busca por nome, substância<br/>ou finalidade"| R
     U -.->|"Abre a bula oficial"| BULA
-    R -->|"Baixa o CSV de registro"| ANVISA
+    R -->|"Baixa registro e lista de bulas"| ANVISA
     R -->|"Baixa a lista de preços"| CMED
+    R -->|"Baixa as faixas de IP"| DBIP
 
     classDef pessoa fill:#0B4884,stroke:#073B6F,color:#FFFFFF;
     classDef sistema fill:#1168BD,stroke:#0B4884,color:#FFFFFF;
@@ -30,14 +30,21 @@ flowchart TB
 
     class U pessoa;
     class R sistema;
-    class ANVISA,CMED,BULA externo;
+    class ANVISA,CMED,DBIP,BULA externo;
 ```
 
-O Remedin ingere duas fontes: registro diz que o medicamento existe, preço diz quanto ele pode custar e traz a informação clínica ([ADR 0005](adr/0005-fonte-da-informacao-clinica.md)). A ficha leva o usuário ao Bulário para ler a bula completa, sem baixá-la.
+O Remedin importa quatro fontes:
 
-O Remedin não recebe dado de ninguém além das fontes oficiais. Não há cadastro, login nem conteúdo enviado por usuário, o que reduz bastante a superfície de segurança.
+| Fonte | Uso |
+|---|---|
+| Registro da ANVISA | Existência, situação, princípio ativo e fabricante do medicamento |
+| Preços da CMED | Preço máximo por alíquota de ICMS e informação clínica ([ADR 0005](adr/0005-fonte-da-informacao-clinica.md)) |
+| Lista de bulas da ANVISA | Data da bula vigente e link para o Bulário ([ADR 0015](adr/0015-bula-por-link-ao-bulario.md)) |
+| Faixas de IP da DB-IP | Sugestão do estado do usuário ([ADR 0014](adr/0014-estado-pela-conexao.md)) |
 
-## Nível 2 — Container
+O sistema não recebe dados de usuários. Não há cadastro nem login, e os favoritos ficam apenas no navegador ([ADR 0013](adr/0013-favoritos-no-navegador.md)), o que reduz a superfície de segurança e as obrigações relativas à LGPD.
+
+## Nível 2: Contêineres
 
 ```mermaid
 flowchart TB
@@ -46,21 +53,19 @@ flowchart TB
     subgraph Remedin["Remedin"]
         direction TB
 
-        WEB["Front-end<br/>React<br/>Busca e ficha do medicamento"]
-        API["Remedin.Api<br/>.NET<br/>Consultas: busca e ficha"]
-        WORKER["Remedin.Worker<br/>.NET<br/>Comandos: importa<br/>registro e preço"]
-        DB[("PostgreSQL<br/>Catálogo unificado<br/>+ full-text search")]
+        WEB["Remedin.Web<br/>React e TypeScript<br/>Site estático"]
+        API["Remedin.Api<br/>.NET 9<br/>Consultas"]
+        WORKER["Remedin.Worker<br/>.NET 9<br/>Cargas semanais"]
+        DB[("PostgreSQL 18<br/>Catálogo unificado<br/>e busca textual")]
     end
 
-    ANVISA["ANVISA<br/>CSV"]
-    CMED["CMED<br/>CSV"]
+    FONTES["ANVISA, CMED e DB-IP<br/>Arquivos CSV"]
 
     U -->|HTTPS| WEB
     WEB -->|"JSON/HTTPS"| API
-    API -->|"Lê<br/>SQL"| DB
-    WORKER -->|"Escreve<br/>SQL"| DB
-    WORKER -->|"HTTPS, mensal"| ANVISA
-    WORKER -->|"HTTPS, mensal"| CMED
+    API -->|"Leitura (SQL)"| DB
+    WORKER -->|"Escrita (COPY e SQL)"| DB
+    WORKER -->|"HTTPS, semanal"| FONTES
 
     classDef pessoa fill:#0B4884,stroke:#073B6F,color:#FFFFFF;
     classDef container fill:#438DD5,stroke:#2E6295,color:#FFFFFF;
@@ -68,43 +73,53 @@ flowchart TB
 
     class U pessoa;
     class WEB,API,WORKER,DB container;
-    class ANVISA,CMED externo;
+    class FONTES externo;
 ```
 
-Duas unidades deployáveis: a API responde ao usuário, o worker executa as cargas.
+| Contêiner | Responsabilidade | Hospedagem |
+|---|---|---|
+| Remedin.Web | Interface: busca, ficha, finalidades e favoritos | Render, site estático |
+| Remedin.Api | Busca, ficha, equivalentes, finalidades e localização | Render, Docker |
+| Remedin.Worker | Cargas de registro, preço, bulas e faixas de IP | GitHub Actions, semanal |
+| PostgreSQL | Catálogo, preços, bulas, faixas de IP e histórico de cargas | Neon |
 
-A separação entre elas existe porque a carga é agendada, não deve ser disparada por tráfego web, e precisa poder rodar sob demanda para reprocessar. É também o que dá isolamento de falha: uma carga travada não afeta a busca, porque são processos diferentes.
+A API e o worker são unidades de deploy separadas. A carga é agendada, não deve ser disparada por tráfego web e precisa poder ser executada sob demanda para reprocessamento. A separação também isola falhas: uma carga interrompida não afeta a busca.
 
 ## Organização interna
 
-Clean Architecture, com a regra de dependência apontando para dentro e verificada por teste ([ADR 0004](adr/0004-clean-architecture-e-cqrs.md)).
+O back-end segue Clean Architecture, com a regra de dependência apontando para dentro e verificada por teste ([ADR 0004](adr/0004-clean-architecture-e-cqrs.md)).
 
 ```
 src/
-├── Remedin.Domain/          # Medicamento, Apresentacao, NumeroRegistro, Substancia.
-│                            # Sem dependência.
-├── Remedin.Application/     # Commands, Queries, interfaces de infra.  → Domain
-│   ├── Catalogo/            #   ImportRegistrySnapshot, SearchMedicines, GetMedicineDetail
-│   └── Preco/               #   ImportPriceList
-├── Remedin.Infrastructure/  # EF Core, HTTP, parsers CSV.  → Application, Domain
-├── Remedin.Api/             # Minimal API. Deployável.
-├── Remedin.Worker/          # Jobs agendados. Deployável.
-└── Remedin.Web/             # React
+├── Remedin.Domain/            # Agregado Medicine, apresentações, preços e regras de negócio
+│   ├── Medicines/             #   registro, embalagem, receita, finalidade, estados e ICMS
+│   └── Ingestion/             #   histórico de execução das cargas
+├── Remedin.Application/       # Comandos, consultas e interfaces           → Domain
+│   ├── Catalog/Ingestion/     #   cargas de registro, preço e bulas
+│   ├── Catalog/Search/        #   busca, ficha, equivalentes e finalidades
+│   └── Location/              #   carga das faixas de IP e localização
+├── Remedin.Infrastructure/    # PostgreSQL, leitura das fontes, migrations → Application
+├── Remedin.Api/               # Minimal API
+├── Remedin.Worker/            # Execução das cargas
+└── Remedin.Web/               # Interface React, organizada por funcionalidade
 
 tests/
-├── Remedin.Domain.Tests/
-├── Remedin.Application.Tests/
-├── Remedin.Infrastructure.Tests/  # Testcontainers com PostgreSQL real
-└── Remedin.Architecture.Tests/    # Falha o build se a regra de dependência for violada
+├── Remedin.Domain.Tests/          # Regras de negócio
+├── Remedin.Application.Tests/     # Comandos e consultas, com dependências simuladas
+├── Remedin.Infrastructure.Tests/  # Leitura dos arquivos das fontes
+├── Remedin.Architecture.Tests/    # Regra de dependência entre camadas
+└── Remedin.IntegrationTests/      # Consultas e cargas contra PostgreSQL real (Testcontainers)
 ```
 
-Os contextos delimitados são pastas dentro de cada camada, não projetos. `Application` não conhece EF Core nem `HttpClient`: declara interfaces como `IRegistrySource` e `IMedicineRepository`, que `Infrastructure` implementa.
+A camada `Application` não conhece EF Core, Npgsql nem `HttpClient`. Ela declara interfaces como `IRegistrySnapshotSource`, `IMedicineSearch` e `IStateLocator`, que `Infrastructure` implementa.
+
+O front-end é organizado por funcionalidade (`features/`): busca, ficha, equivalentes, finalidades, favoritos, seleção de estado e página inicial. Componentes sem regra de negócio ficam em `shared/`.
 
 ## Decisões relacionadas
 
 | Assunto | ADR |
 |---|---|
-| Agregado `Medicamento` e apresentações | [0001](adr/0001-agregado-medicamento.md) |
+| Agregado de medicamento e apresentações | [0001](adr/0001-agregado-medicamento.md) |
 | Chave de cruzamento entre preço e registro | [0002](adr/0002-chave-de-cruzamento.md) |
 | Monolito modular | [0003](adr/0003-monolito-modular.md) |
 | Clean Architecture com CQRS | [0004](adr/0004-clean-architecture-e-cqrs.md) |
@@ -115,4 +130,11 @@ Os contextos delimitados são pastas dentro de cada camada, não projetos. `Appl
 | Fonte de verdade por campo | [0009](adr/0009-fonte-de-verdade-por-campo.md) |
 | Equivalência por princípio ativo | [0010](adr/0010-equivalencia-por-principio-ativo.md) |
 | Comparação de preço por unidade | [0011](adr/0011-comparacao-por-unidade.md) |
-| Preço guardado por alíquota servida | [0012](adr/0012-preco-guardado-por-aliquota-servida.md) |
+| Preço armazenado por alíquota atendida | [0012](adr/0012-preco-guardado-por-aliquota-servida.md) |
+| Favoritos armazenados no navegador | [0013](adr/0013-favoritos-no-navegador.md) |
+| Detecção do estado pela conexão | [0014](adr/0014-estado-pela-conexao.md) |
+| Acesso à bula por link ao Bulário | [0015](adr/0015-bula-por-link-ao-bulario.md) |
+| Embalagens institucionais fora da comparação | [0016](adr/0016-embalagens-institucionais.md) |
+| Comparação de formas líquidas e de liberação prolongada | [0017](adr/0017-comparacao-de-formas-medidas.md) |
+| Aplicação automática de migrations | [0018](adr/0018-migrations-automaticas.md) |
+| Testes de integração com PostgreSQL real | [0019](adr/0019-testes-de-integracao.md) |

@@ -1,4 +1,4 @@
-# Análise — Lista de Preços de Medicamentos (CMED)
+# Análise: Lista de Preços de Medicamentos (CMED)
 
 Rodada em 03/08/2026 sobre a lista publicada em 21/07/2026 (25.702 linhas). Duas perguntas: dá para ligar preço ao registro da ANVISA por chave, e quantos produtos ficam com preço.
 

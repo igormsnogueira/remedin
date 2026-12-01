@@ -1,4 +1,4 @@
-# 0001 — Medicamento com apresentações
+# ADR 0001: Medicamento com apresentações
 
 **Status:** aceita · **Data:** 03/08/2026
 
@@ -16,7 +16,7 @@ A lista de preços da CMED tem várias linhas para o mesmo número: 2,88 em méd
 
 Entram no catálogo os registros com `NUMERO_REGISTRO_PRODUTO` preenchido.
 
-## Por quê
+## Justificativa
 
 Apresentação não existe sozinha: não se busca uma embalagem sem o nome do produto, e o ciclo de vida dela é o do registro. Por isso é entidade filha, e não agregado próprio.
 

@@ -1,4 +1,4 @@
-# 0012 — Guardar apenas os preços que o catálogo serve
+# ADR 0012: Guardar apenas os preços que o catálogo serve
 
 **Status:** aceita · **Data:** 12/10/2026
 
@@ -17,7 +17,7 @@ O catálogo não pergunta a alíquota, pergunta o estado. As 27 unidades da fede
 | Zona franca | 46.007 × 11 | não |
 | Sem impostos e 0 por cento | 95.052 | não |
 
-As linhas de "sem impostos" chegam com alíquota nula, e as consultas comparam `icms_rate = @rate` — em SQL, `NULL = 18` não é verdadeiro, então elas são inalcançáveis por construção.
+As linhas de "sem impostos" chegam com alíquota nula, e as consultas comparam `icms_rate = @rate`. Em SQL, `NULL = 18` não é verdadeiro, então elas são inalcançáveis por construção.
 
 ## Decisão
 
@@ -27,7 +27,7 @@ O conjunto de alíquotas é derivado de `IcmsRates`, e não escrito à parte.
 
 O descarte acontece na leitura do arquivo, antes de montar as entidades.
 
-## Por quê
+## Justificativa
 
 Oitenta e cinco por cento da maior tabela do banco era dado que nenhuma linha de código alcança. Isso não é reserva para o futuro: é custo de armazenamento, de carga e de backup por informação que o produto não oferece.
 
@@ -47,4 +47,4 @@ Preço de área de livre comércio deixa de existir no banco. Oferecer isso exig
 
 Não há histórico: a carga substitui a tabela inteira. Quem quiser o preço de uma alíquota descartada roda a carga a partir do arquivo da CMED, que continua público.
 
-O leitor da CMED continua lendo as 52 colunas. O recorte é de armazenamento, não de interpretação do arquivo — e o teste que garante a leitura das colunas de zona franca continua valendo.
+O leitor da CMED continua lendo as 52 colunas. O recorte é de armazenamento, não de interpretação do arquivo, e o teste que garante a leitura das colunas de zona franca continua valendo.

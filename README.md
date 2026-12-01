@@ -1,173 +1,239 @@
-# 💊 Remedin
+<p align="center">
+  <a href="https://remedin.onrender.com">
+    <img src="docs/assets/banner.svg" alt="Remedin: para que serve o seu remédio e quanto a farmácia pode cobrar" width="100%">
+  </a>
+</p>
 
-> Plataforma web gratuita para consultar informações de medicamentos aprovados no Brasil — reunindo **registro**, **bula** e **preço máximo legal** num só lugar.
+<p align="center">
+  <a href="https://remedin.onrender.com"><img src="https://img.shields.io/badge/acessar-remedin.onrender.com-0f6e56?style=for-the-badge" alt="Acessar o Remedin"></a>
+  <a href="https://github.com/igormsnogueira/remedin/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/igormsnogueira/remedin/ci.yml?branch=main&style=for-the-badge&label=CI" alt="CI"></a>
+  <a href="https://github.com/igormsnogueira/remedin/actions/workflows/smoke.yml"><img src="https://img.shields.io/github/actions/workflow/status/igormsnogueira/remedin/smoke.yml?branch=main&style=for-the-badge&label=produ%C3%A7%C3%A3o" alt="Verificação de produção"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-0f3d2f?style=for-the-badge" alt="Licença MIT"></a>
+</p>
 
-![status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow)
-![licença](https://img.shields.io/badge/licen%C3%A7a-MIT-green)
-![.NET](https://img.shields.io/badge/.NET-C%23-512BD4)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192)
-![React](https://img.shields.io/badge/React-61DAFB)
+<p align="center">
+  <a href="#-o-problema">O problema</a> ·
+  <a href="#-telas">Telas</a> ·
+  <a href="#-em-números">Em números</a> ·
+  <a href="#-arquitetura">Arquitetura</a> ·
+  <a href="#-desafios-técnicos">Desafios técnicos</a> ·
+  <a href="#-qualidade">Qualidade</a> ·
+  <a href="#-execução-local">Execução local</a> ·
+  <a href="#-documentação">Documentação</a>
+</p>
 
----
+<br>
 
-## 📖 Sobre o projeto
+## 💡 O problema
 
-O **Remedin** é uma plataforma gratuita e de caráter social cujo objetivo é **democratizar o acesso à informação sobre medicamentos** para o cidadão comum — com atenção especial a idosos e pessoas de baixa renda, que mais sofrem com a falta de informação clara e com cobranças acima do preço legal.
+O preço máximo de cada medicamento no Brasil é definido pela CMED e varia conforme o ICMS de cada estado. A informação é pública, mas está distribuída em planilhas com dezenas de milhares de linhas, colunas técnicas e abreviações como `COM REV CT BL AL PLAS OPC X 30`. Na prática, quem compra não sabe quanto a farmácia pode cobrar, nem que existe uma opção equivalente mais barata.
 
-A partir de **fontes públicas oficiais**, o cidadão pode pesquisar um medicamento e descobrir:
+> Losartana potássica 50 mg, caixa com 30 comprimidos, em São Paulo: o preço máximo vai de **R$ 16,55** a **R$ 71,76**, conforme o fabricante. Mesma substância, mesma dose, mesma quantidade.
 
-- ✅ Para que ele serve e se **exige receita**;
-- 💰 Qual o **preço máximo legal** que a farmácia pode cobrar (PMC);
-- 🔎 Alternativas por **princípio ativo** (genéricos mais baratos).
+O **Remedin** cruza as bases abertas da ANVISA e da CMED e apresenta, em linguagem comum:
 
-> ⚠️ **Aviso:** o Remedin é uma ferramenta **informativa** e **não substitui** a orientação de médico ou farmacêutico.
+| | |
+|---|---|
+| 🎯 **Para que serve** | Finalidade do medicamento em termos do dia a dia, como "Pressão alta" ou "Colesterol alto" |
+| 📝 **Se exige receita** | Venda livre, receita comum, receita retida na farmácia ou controle especial |
+| 💰 **Preço máximo no seu estado** | Calculado pela alíquota de ICMS do estado, detectado automaticamente pela conexão |
+| ⚖️ **Equivalentes mais baratos** | Mesmo princípio ativo, dose e forma, comparados pelo preço por comprimido, por ml ou por grama |
+| 📋 **Bula oficial** | Link direto para a versão vigente no Bulário Eletrônico da ANVISA |
+| ⭐ **Favoritos** | Salvos no próprio navegador, sem cadastro e sem envio de dados |
 
----
+> [!NOTE]
+> O Remedin é uma ferramenta informativa e não substitui a orientação de médico ou farmacêutico.
 
-## 🏛️ Fontes de dados oficiais
+<br>
 
-| Fonte | Órgão | Conteúdo | Formato |
-|-------|-------|----------|---------|
-| [Medicamentos Registrados no Brasil](https://dados.gov.br/dataset/medicamentos-registrados-no-brasil) | ANVISA (Datavisa) | Registro e situação do medicamento | CSV |
-| [Preço de Medicamentos — Consumidor](https://dados.gov.br/dados/conjuntos-dados/preco-de-medicamentos-no-brasil-consumidor) | ANVISA / CMED | Preço Fábrica (PF) e Preço Máximo ao Consumidor (PMC) | CSV |
-| [Bulário Eletrônico](https://www.gov.br/anvisa/pt-br/sistemas/bulario-eletronico) | ANVISA | Bula completa, linkada na ficha | PDF, um por produto |
+## 📱 Telas
 
-> Os dados são públicos e abertos. O Remedin **cita a fonte** e exibe a informação como derivada dos dados oficiais, sem se apresentar como fonte oficial.
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/telas/inicio.png" alt="Página inicial com a busca"></td>
+    <td width="50%"><img src="docs/assets/telas/ficha.png" alt="Ficha do medicamento com preço máximo por embalagem"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Busca</b> por nome, substância ou sintoma</sub></td>
+    <td align="center"><sub><b>Ficha</b> com preço máximo por embalagem e por unidade</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/telas/equivalentes.png" alt="Comparação de equivalentes pelo preço por unidade"></td>
+    <td width="50%"><img src="docs/assets/telas/finalidades.png" alt="Navegação por finalidade"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Equivalentes</b> ordenados pelo preço por unidade</sub></td>
+    <td align="center"><sub><b>Finalidades</b> em 16 grupos, do coração à pele</sub></td>
+  </tr>
+</table>
 
-📊 A análise de estrutura, volume e qualidade de cada base está em [`docs/`](docs/).
+<br>
 
----
+## 📊 Em números
+
+<table>
+  <tr>
+    <td align="center" width="25%"><h3>32.776</h3><sub>medicamentos no catálogo</sub></td>
+    <td align="center" width="25%"><h3>99,96%</h3><sub>dos preços cruzados com o registro</sub></td>
+    <td align="center" width="25%"><h3>27</h3><sub>estados com preço por alíquota de ICMS</sub></td>
+    <td align="center" width="25%"><h3>8.821</h3><sub>medicamentos com link para a bula</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><h3>232</h3><sub>testes automatizados</sub></td>
+    <td align="center"><h3>19</h3><sub>decisões de arquitetura registradas</sub></td>
+    <td align="center"><h3>4</h3><sub>fontes públicas atualizadas toda semana</sub></td>
+    <td align="center"><h3>R$ 0</h3><sub>de custo mensal de infraestrutura</sub></td>
+  </tr>
+</table>
+
+<br>
 
 ## 🏗️ Arquitetura
 
-O núcleo técnico do projeto é a **engenharia de dados**: pipelines de ETL coletam, limpam, normalizam e **cruzam** bases públicas de formatos diferentes, unificando-as num catálogo consultável.
-
-🔑 O cruzamento entre **registro** e **preço** é feito pelo número de registro da ANVISA, que aparece nos 9 primeiros dígitos do código de 13 dígitos usado pela CMED — com **99,96% de cobertura** das linhas de preço ([análise completa](docs/analise-dados-cmed.md)).
+O núcleo do projeto é a **engenharia de dados**: um worker agendado baixa, valida, normaliza e cruza bases públicas de formatos diferentes, e uma API de leitura expõe o catálogo unificado para a interface.
 
 ```mermaid
 flowchart LR
-    subgraph Fontes["🏛️ Fontes Oficiais"]
+    subgraph Fontes["Fontes públicas"]
         direction TB
-        A["📄 ANVISA<br/>Registro (CSV)"]
-        B["💰 CMED<br/>Preço + informação clínica (CSV)"]
+        A["ANVISA<br/>Registro"]
+        B["CMED<br/>Preços e informação clínica"]
+        C["ANVISA<br/>Lista de bulas"]
+        D["DB-IP<br/>Faixas de IP por estado"]
     end
 
-    subgraph Remedin["💊 Remedin"]
+    subgraph Remedin["Remedin"]
         direction TB
-        W["⚙️ Remedin.Worker<br/>comandos: baixa, valida e carrega"]
-        DB[("🐘 PostgreSQL<br/>catálogo unificado<br/>+ full-text search")]
-        API["🔎 Remedin.Api<br/>consultas: busca e ficha"]
+        W["Worker<br/>carga semanal"]
+        DB[("PostgreSQL 18<br/>catálogo unificado<br/>e busca textual")]
+        API["API<br/>consultas"]
     end
 
-    FE["💻 Front-end"]
-    U(("👤 Cidadão"))
-    BUL["📋 Bulário<br/>bula completa"]
+    FE["Interface<br/>React"]
+    U(("Cidadão"))
+    BUL["Bulário Eletrônico"]
 
-    A --> W
-    B --> W
-    W --> DB
+    A & B & C & D --> W
+    W -->|"COPY binário"| DB
     DB --> API
-    API --> FE
+    API -->|"JSON"| FE
     U --> FE
     FE -.->|"link"| BUL
 
-    classDef fonte fill:#E8F0FE,stroke:#1F6FB2,stroke-width:2px,color:#1A2733;
-    classDef etl fill:#FFF4E5,stroke:#B26B00,stroke-width:2px,color:#1A2733;
-    classDef nucleo fill:#E9F7EF,stroke:#2E7D46,stroke-width:2px,color:#1A2733;
-    classDef ui fill:#F3E8FD,stroke:#7B2CBF,stroke-width:2px,color:#1A2733;
+    classDef fonte fill:#e1f5ee,stroke:#0f6e56,color:#0f3d2f;
+    classDef nucleo fill:#0f6e56,stroke:#0f3d2f,color:#ffffff;
+    classDef ui fill:#0f3d2f,stroke:#0f3d2f,color:#ffffff;
 
-    class A,B,BUL fonte;
-    class W etl;
-    class DB,API nucleo;
+    class A,B,C,D,BUL fonte;
+    class W,DB,API nucleo;
     class FE,U ui;
 ```
 
-Diagramas C4 detalhados em [`docs/arquitetura-c4.md`](docs/arquitetura-c4.md).
+O back-end segue **Clean Architecture** com **CQRS** e um agregado de domínio `Medicine`. A regra de dependência é verificada por teste: o build falha se `Domain` ou `Application` referenciarem infraestrutura.
 
-### Clean Architecture, DDD e CQRS
+| Lado | Responsabilidade | Exemplos |
+|---|---|---|
+| **Comandos** | Cargas executadas pelo worker. Cada carga registra sua execução e ignora arquivos já processados. | `ImportRegistrySnapshot`, `ImportPriceList`, `ImportLeaflets`, `ImportIpStateRanges` |
+| **Consultas** | Leitura pela API, sobre uma projeção com `tsvector`, sem passar pelo domínio. | Busca, ficha, equivalentes, finalidades, localização |
 
-Quatro camadas com a regra de dependência apontando para dentro: `Domain` não referencia nada, `Application` referencia `Domain`, `Infrastructure` implementa as interfaces declaradas em `Application`, e os pontos de entrada compõem tudo. A regra é **verificada por teste de arquitetura** — o build quebra se `Domain` referenciar infraestrutura.
+API e worker são unidades de deploy separadas, e não microsserviços: as fontes mudam no máximo uma vez por mês, e serviços de ingestão independentes escreveriam nas mesmas tabelas ([ADR 0003](docs/adr/0003-monolito-modular.md)). Os diagramas C4 estão em [`docs/arquitetura-c4.md`](docs/arquitetura-c4.md).
 
-CQRS na camada de aplicação: os comandos (`ImportRegistrySnapshot`, `ImportPriceList`) vêm do agendador e passam pelo agregado validando invariantes; as consultas (`SearchMedicines`, `GetMedicineDetail`) leem uma projeção desnormalizada com `tsvector`, sem passar pelo domínio ([ADR 0004](docs/adr/0004-clean-architecture-e-cqrs.md)).
+<br>
 
-### Por que duas unidades e não microsserviços
+## 🧩 Desafios técnicos
 
-As fontes carregam em segundos e mudam uma vez por mês. Serviços de ingestão separados escreveriam nas mesmas tabelas do mesmo PostgreSQL, o que anula o deploy independente e deixa só o custo de operar processos separados ([ADR 0003](docs/adr/0003-monolito-modular.md)).
+| Desafio | Solução | Decisão |
+|---|---|---|
+| As bases da ANVISA e da CMED não compartilham uma chave explícita. | O número de registro da ANVISA corresponde aos 9 primeiros dígitos do código de 13 dígitos da CMED. A carga é interrompida se a cobertura do cruzamento ficar abaixo de 95%. | [0002](docs/adr/0002-chave-de-cruzamento.md) |
+| O usuário busca com e sem acento, por marca, substância ou sintoma. | Busca textual do PostgreSQL com pesos por campo, `unaccent` em função imutável e similaridade por trigramas (`pg_trgm`). | [0008](docs/adr/0008-relevancia-da-busca.md) |
+| O preço máximo muda conforme o ICMS de cada um dos 27 estados. | Preço armazenado por alíquota e selecionado pelo estado do usuário. | [0006](docs/adr/0006-preco-por-aliquota-de-icms.md), [0012](docs/adr/0012-preco-guardado-por-aliquota-servida.md) |
+| Caixas de 7, 30 e 60 comprimidos, frascos de 100 e 200 ml: o menor preço nem sempre é o mais barato. | Comparação pelo preço por comprimido, por ml ou por grama, a partir da descrição da embalagem. | [0011](docs/adr/0011-comparacao-por-unidade.md), [0017](docs/adr/0017-comparacao-de-formas-medidas.md) |
+| Embalagens hospitalares, com centenas de unidades, distorcem a comparação. | Regra de domínio que identifica embalagens institucionais e as retira da comparação. | [0016](docs/adr/0016-embalagens-institucionais.md) |
+| Detectar o estado sem pedir permissão, sem API paga e sem armazenar o IP. | Faixas de IP brasileiras carregadas no próprio banco, com 12 MB, consultadas por intervalo. | [0014](docs/adr/0014-estado-pela-conexao.md) |
+| O Bulário Eletrônico não permite acesso automatizado aos PDFs. | Lista oficial de bulas importada e link direto para a versão vigente de cada medicamento. | [0015](docs/adr/0015-bula-por-link-ao-bulario.md) |
+| Hospedagem gratuita, com API e banco que hibernam por inatividade. | Aviso de carregamento na interface, verificação diária de produção e migrations aplicadas automaticamente. | [0018](docs/adr/0018-migrations-automaticas.md) |
 
-A separação entre API e worker já entrega o isolamento que importa: a carga roda agendada, sob demanda quando preciso, e uma falha nela não afeta a busca porque é outro processo.
+<br>
 
----
+## ✅ Qualidade
 
-## 🛠️ Stack
+- **232 testes** em cinco projetos: domínio, aplicação, leitura das fontes, arquitetura e integração.
+- **Testes de integração com PostgreSQL 18 real**, em contêiner (Testcontainers), cobrindo busca, ficha, equivalentes, finalidades e carga ([ADR 0019](docs/adr/0019-testes-de-integracao.md)).
+- **Testes de arquitetura** (NetArchTest) que garantem a regra de dependência entre camadas.
+- **CI** com build em Release e avisos tratados como erro (`-warnaserror`).
+- **Verificação diária de produção**: API, busca, site e ficha.
+- **19 ADRs** registrando o contexto e a justificativa de cada decisão relevante.
+
+<br>
+
+## 🛠️ Tecnologias
+
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=cs,dotnet,postgres,react,ts,vite,docker,githubactions" alt="C#, .NET, PostgreSQL, React, TypeScript, Vite, Docker e GitHub Actions">
+</p>
 
 | Camada | Tecnologia |
-|--------|-----------|
-| **Back-end** | .NET (C#) com Clean Architecture, DDD e CQRS |
-| **Banco de dados** | PostgreSQL (com full-text search) |
-| **Front-end** | React |
-| **Ingestão** | Pipelines de ETL |
-| **Infra / Processo** | GitHub, GitHub Projects, CI, deploy em servidor próprio |
+|---|---|
+| **Back-end** | .NET 9, ASP.NET Core Minimal API, Entity Framework Core 9 com Npgsql |
+| **Banco de dados** | PostgreSQL 18, `tsvector`, `pg_trgm`, `unaccent` e `COPY` binário |
+| **Front-end** | React 19, TypeScript, Vite, React Router, CSS Modules |
+| **Testes** | xUnit, NetArchTest, Testcontainers |
+| **Infraestrutura** | Docker, GitHub Actions, Render e Neon, todos em planos gratuitos |
 
----
+<details>
+<summary><b>📂 Estrutura do repositório</b></summary>
 
-## 📂 Estrutura do repositório
+<br>
 
 ```
 remedin/
-├── docs/               # Análises das fontes, ADRs, diagramas C4
-├── src/                # Código-fonte (.NET e front-end)
-├── tests/              # Testes de domínio e de arquitetura
-├── data/               # Amostras dos dados da ANVISA/CMED
-├── scripts/            # Exploração e perfil das bases
-├── .github/            # Issue templates
-└── docker-compose.yml  # PostgreSQL local
+├── docs/                        # Análises das fontes, ADRs, diagramas C4 e runbook
+├── src/
+│   ├── Remedin.Domain/          # Regras de negócio
+│   ├── Remedin.Application/     # Comandos, consultas e interfaces
+│   ├── Remedin.Infrastructure/  # Banco de dados, leitura das fontes e migrations
+│   ├── Remedin.Api/             # API publicada
+│   ├── Remedin.Worker/          # Cargas de dados
+│   └── Remedin.Web/             # Interface web
+├── tests/                       # Domínio, aplicação, infraestrutura, arquitetura e integração
+├── data/                        # Amostras das bases da ANVISA e da CMED
+├── scripts/                     # Scripts de análise das bases
+└── docker-compose.yml           # Banco, API e worker para desenvolvimento local
 ```
 
----
+</details>
 
-## ▶️ Rodando localmente
+<br>
 
-Requisitos: .NET 9 e Docker.
+## ▶️ Execução local
+
+<details>
+<summary><b>Back-end</b> (.NET 9 e Docker)</summary>
+
+<br>
 
 ```bash
-docker compose up -d
+docker compose up -d db
 dotnet tool install --global dotnet-ef --version "9.0.*"
 dotnet ef database update -p src/Remedin.Infrastructure -s src/Remedin.Api
+dotnet run --project src/Remedin.Worker
 dotnet run --project src/Remedin.Api
 ```
 
-O banco sobe na porta **5433** do host, e não na 5432, para não disputar a
-porta com um PostgreSQL instalado na máquina. Esse conflito se manifesta como
-`role "remedin" does not exist`, que aponta para o lugar errado: a conexão foi
-parar no PostgreSQL local, que não conhece esse usuário.
+O worker executa as cargas uma vez e encerra. A primeira execução baixa todas as fontes e leva alguns minutos.
 
-As extensões `unaccent` e `pg_trgm` são criadas pela migration, e não por
-script de inicialização do container, para que o mesmo schema valha em
-desenvolvimento e em produção.
+O banco local usa a porta **5433**, e não a 5432, para não conflitar com um PostgreSQL instalado na máquina. Se esse conflito ocorrer, a mensagem exibida é `role "remedin" does not exist`, porque a conexão é feita no PostgreSQL local.
 
-Verificação: `curl http://localhost:<porta>/health` responde `Healthy`, e
-responde 503 se o banco estiver fora do ar.
+As extensões `unaccent` e `pg_trgm` são criadas pela própria migration, para que o mesmo schema seja usado em desenvolvimento e em produção.
 
-```bash
-dotnet test    # testes de domínio e de arquitetura
-```
+Para verificar a API: `curl http://localhost:5032/health` retorna `Healthy`, ou status 503 se o banco estiver indisponível.
 
-### Pelo Docker, sem SDK do .NET
+</details>
 
-```bash
-docker compose up -d --build          # banco e API
-docker compose run --rm worker        # carga da ANVISA e da CMED, sob demanda
-```
+<details>
+<summary><b>Interface</b> (Node 22)</summary>
 
-A API sobe em modo produção, com toda a configuração por variável de ambiente
-— o mesmo jeito que roda publicada. Ela usa a porta 5032, a mesma do
-`dotnet run`, então os dois não podem estar no ar ao mesmo tempo.
-
-O schema ainda é aplicado pelo `dotnet ef database update`, contra a porta 5433.
-
-### Interface
-
-Requisitos: Node 22.
+<br>
 
 ```bash
 cd src/Remedin.Web
@@ -175,32 +241,73 @@ npm install
 npm run dev
 ```
 
-Abre em `http://localhost:5173` e consome a API pelo endereço de
-`.env.development`. A API precisa estar rodando, e a origem do front tem que
-constar em `Cors:AllowedOrigins` — sem isso o navegador bloqueia as chamadas
-sem registrar erro no lado da API.
+A interface abre em `http://localhost:5173` e consome a API pelo endereço definido em `.env.development`. A origem do front-end precisa constar em `Cors:AllowedOrigins` na configuração da API. Caso contrário, o navegador bloqueia as requisições.
 
----
+</details>
 
-## 🌐 Em produção
+<details>
+<summary><b>Testes</b></summary>
 
-**https://remedin.onrender.com**
+<br>
 
-Interface e API no Render, banco no Neon, carga semanal e verificação diária
-no GitHub Actions — tudo em plano gratuito. A primeira consulta depois de um
-tempo sem acesso leva cerca de 25 segundos, enquanto o servidor liga.
+```bash
+dotnet test
+```
 
-Como publicar, aplicar migration, forçar a carga e o que fazer quando algo
-falha está no [runbook](docs/runbook.md).
+Os testes de integração iniciam um PostgreSQL 18 em contêiner, por isso o Docker precisa estar em execução.
 
----
+</details>
+
+<details>
+<summary><b>Somente com Docker</b>, sem o SDK do .NET</summary>
+
+<br>
+
+```bash
+docker compose up -d --build          # banco e API
+docker compose run --rm worker        # cargas de dados, sob demanda
+```
+
+Nesse modo a API usa a configuração por variáveis de ambiente, como em produção, e ocupa a porta 5032. Por isso não pode rodar ao mesmo tempo que o `dotnet run`. O schema continua sendo aplicado pelo `dotnet ef database update`.
+
+</details>
+
+<br>
+
+## 📚 Documentação
+
+| Documento | Conteúdo |
+|---|---|
+| [Arquitetura C4](docs/arquitetura-c4.md) | Diagramas de contexto e de contêineres, organização do código |
+| [Decisões de arquitetura](docs/adr/) | 19 ADRs com contexto, decisão, justificativa e consequências |
+| [Análise da base da ANVISA](docs/analise-dados-anvisa.md) | Estrutura, volume e qualidade dos dados de registro |
+| [Análise da base da CMED](docs/analise-dados-cmed.md) | Estrutura dos preços e cobertura do cruzamento com o registro |
+| [Runbook](docs/runbook.md) | Publicação, migrations, cargas, troca de senha e resolução de problemas |
+
+### Fontes de dados
+
+| Fonte | Responsável | Uso |
+|---|---|---|
+| [Medicamentos Registrados no Brasil](https://dados.gov.br/dataset/medicamentos-registrados-no-brasil) | ANVISA | Registro, situação, princípio ativo e fabricante |
+| [Preço de Medicamentos](https://dados.gov.br/dados/conjuntos-dados/preco-de-medicamentos-no-brasil-consumidor) | CMED | Preço máximo ao consumidor por alíquota e informação clínica |
+| [Lista de bulas](https://dados.anvisa.gov.br/dados/CONSULTAS/DOCUMENTOS/) | ANVISA | Medicamentos com bula e data da versão vigente |
+| [Bulário Eletrônico](https://consultas.anvisa.gov.br/#/bulario/) | ANVISA | Bula completa, acessada por link |
+| [IP to City Lite](https://db-ip.com/db/download/ip-to-city-lite) | DB-IP | Faixas de IP por estado |
+
+O Remedin cita as fontes e apresenta a informação como derivada dos dados oficiais, sem se apresentar como fonte oficial.
+
+<br>
 
 ## 📜 Licença
 
-Distribuído sob a licença **MIT**. Veja o arquivo [`LICENSE`](LICENSE) para mais informações.
+Distribuído sob a licença **MIT**. Veja o arquivo [`LICENSE`](LICENSE).
 
-Os dados de medicamentos pertencem à **ANVISA/CMED** e são utilizados sob as licenças de dados abertos das respectivas fontes, com a devida atribuição.
+Os dados de medicamentos pertencem à ANVISA e à CMED e são utilizados conforme as licenças de dados abertos das respectivas fontes. A localização aproximada usa dados de [IP Geolocation by DB-IP](https://db-ip.com), sob licença Creative Commons BY 4.0.
 
----
+<br>
 
-<p align="center"><i>Remedin — informação de medicamentos, acessível a todos.</i></p>
+<p align="center">
+  <a href="https://remedin.onrender.com"><b>remedin.onrender.com</b></a>
+  <br>
+  <sub>Informação de medicamentos acessível a todos.</sub>
+</p>

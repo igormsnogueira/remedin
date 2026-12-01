@@ -1,4 +1,4 @@
-# 0004 — Clean Architecture com CQRS
+# ADR 0004: Clean Architecture com CQRS
 
 **Status:** aceita · **Data:** 08/08/2026
 
@@ -8,7 +8,7 @@ O sistema tem dois tipos de operação com requisitos opostos.
 
 A escrita vem de cargas agendadas: importar o CSV de registro, importar a lista de preços, extrair bulas. É lote, tolera latência, e precisa validar invariantes de domínio antes de gravar.
 
-A leitura vem da busca do usuário: frequente, sensível a latência, e melhor servida por dado desnormalizado — nome, princípio ativo, fabricante e preço na mesma linha.
+A leitura vem da busca do usuário: frequente, sensível a latência, e melhor servida por dado desnormalizado, com nome, princípio ativo, fabricante e preço na mesma linha.
 
 ## Decisão
 
@@ -33,7 +33,7 @@ CQRS na camada de aplicação, com handlers separados por fluxo:
 | Passa pelo domínio | Sim, valida invariantes | Não |
 | Modelo | Agregado `Medicamento` | Projeção desnormalizada com `tsvector` |
 
-## Por quê
+## Justificativa
 
 A separação de camadas mantém o domínio testável sem banco e sem rede, e torna a troca de infraestrutura um problema local. A regra de dependência é verificada por teste de arquitetura: o build quebra se `Domain` referenciar `Infrastructure`.
 

@@ -1,4 +1,4 @@
-# 0011 — Comparação de preço por unidade
+# ADR 0011: Comparação de preço por unidade
 
 **Status:** aceita · **Data:** 05/09/2026
 
@@ -31,7 +31,7 @@ O preço por unidade só é publicado quando a quantidade é conhecida. A econom
 
 A ordenação da lista põe a mesma dosagem primeiro, depois o menor preço por unidade.
 
-## Por quê
+## Justificativa
 
 Regra estreita erra para o lado da ausência. Ler `X 40G` como 40 unidades daria preço por unidade 40 vezes menor que o real, com aparência de dado correto.
 
