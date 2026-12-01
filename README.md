@@ -50,20 +50,26 @@ O **Remedin** cruza as bases abertas da ANVISA e da CMED e apresenta, em linguag
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/assets/telas/inicio.png" alt="Página inicial com a busca"></td>
-    <td width="50%"><img src="docs/assets/telas/ficha.png" alt="Ficha do medicamento com preço máximo por embalagem"></td>
+    <td colspan="2"><img src="docs/assets/telas/inicio.png" alt="Página inicial com a busca e um exemplo real de comparação de preço"></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>Busca</b> por nome, substância ou sintoma</sub></td>
-    <td align="center"><sub><b>Ficha</b> com preço máximo por embalagem e por unidade</sub></td>
+    <td colspan="2" align="center"><sub><b>Página inicial</b> com busca por nome, substância ou sintoma e um exemplo real de comparação</sub></td>
   </tr>
   <tr>
+    <td width="50%"><img src="docs/assets/telas/ficha.png" alt="Ficha do medicamento com preço máximo, receita e bula"></td>
     <td width="50%"><img src="docs/assets/telas/equivalentes.png" alt="Comparação de equivalentes pelo preço por unidade"></td>
-    <td width="50%"><img src="docs/assets/telas/finalidades.png" alt="Navegação por finalidade"></td>
   </tr>
   <tr>
+    <td align="center"><sub><b>Ficha</b> com finalidade, receita, preço máximo no estado e bula</sub></td>
     <td align="center"><sub><b>Equivalentes</b> ordenados pelo preço por unidade</sub></td>
-    <td align="center"><sub><b>Finalidades</b> em 16 grupos, do coração à pele</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/telas/finalidades.png" alt="Navegação por finalidade"></td>
+    <td width="50%"><img src="docs/assets/telas/favoritos.png" alt="Lista de favoritos com o preço máximo atual"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Finalidades</b> em 16 grupos, para quem não sabe o nome do remédio</sub></td>
+    <td align="center"><sub><b>Favoritos</b> salvos no navegador, com o preço máximo atualizado</sub></td>
   </tr>
 </table>
 
