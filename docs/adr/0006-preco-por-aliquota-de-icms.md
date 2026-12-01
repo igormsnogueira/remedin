@@ -1,4 +1,4 @@
-# 0006 — Preço por alíquota de ICMS
+# ADR 0006: Preço por alíquota de ICMS
 
 **Status:** aceita · **Data:** 08/08/2026
 
@@ -28,7 +28,7 @@ Manter uma tabela `aliquota_por_uf` no repositório, versionada e datada, deriva
 
 A ficha do medicamento exibe o preço da UF escolhida pelo usuário, com o rótulo indicando qual estado e a data da carga.
 
-## Por quê
+## Justificativa
 
 Guardar uma alíquota só faria o site exibir teto abaixo do legal para boa parte do país. Quem está no Rio veria o valor de 18% e reclamaria na farmácia de um preço que é legítimo. O produto se apresenta como fonte do teto legal, então errar isso é errar a única coisa que ele promete.
 

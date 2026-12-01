@@ -1,4 +1,4 @@
-# 0005 — Fonte da informação clínica
+# ADR 0005: Fonte da informação clínica
 
 **Status:** aceita · **Data:** 08/08/2026
 
@@ -28,11 +28,11 @@ A navegação por finalidade usa a hierarquia da classe terapêutica, com um map
 
 A ingestão de bula fica fora do caminho crítico da entrega.
 
-## Por quê
+## Justificativa
 
 A classe terapêutica responde o que o medicamento é: analgésico, antiácido, anti-histamínico. É o suficiente para "para que serve" e para navegar por finalidade, que é a forma de uso mais provável do público-alvo.
 
-A bula responderia mais: indicação específica, com sintoma nomeado. Ela é necessária para busca por sintoma, e isso continua sendo o passo seguinte do produto. Mas não é pré-requisito de nenhuma das três promessas atuais, e o custo dela — crawl de milhares de PDFs, extração, possível OCR, armazenamento — não cabe no caminho crítico junto com ETL, busca, front-end e deploy.
+A bula responderia mais: indicação específica, com sintoma nomeado. Ela é necessária para busca por sintoma, e isso continua sendo o passo seguinte do produto. Mas não é pré-requisito de nenhuma das três promessas atuais, e o custo dela (crawl de milhares de PDFs, extração, possível OCR e armazenamento) não cabe no caminho crítico junto com ETL, busca, front-end e deploy.
 
 Vale notar que a bula também não entregaria busca por sintoma sozinha: a bula escreve "cefaleia" e o cidadão digita "dor de cabeça". Os dois caminhos precisam de uma camada de sinônimos curada; o da bula precisa do crawl **além** dela.
 
@@ -40,7 +40,7 @@ Vale notar que a bula também não entregaria busca por sintoma sozinha: a bula 
 
 "Para que serve" fica em nível de categoria, não de indicação. `M1A1 - ANTIRREUMÁTICOS NÃO ESTEROIDAIS PUROS` vira "anti-inflamatório para dor e inflamação", e não a lista de condições da bula.
 
-Busca por sintoma fica fora do MVP. É a funcionalidade que mais pede enquadramento cuidadoso — o resultado precisa ser apresentado como "medicamentos cuja indicação menciona este termo", nunca como recomendação — e não deve estrear numa entrega apertada.
+Busca por sintoma fica fora do MVP. É a funcionalidade que mais pede enquadramento cuidadoso: o resultado precisa ser apresentado como "medicamentos cuja indicação menciona este termo", nunca como recomendação, e não deve estrear numa entrega apertada.
 
 O mapeamento de classe para linguagem simples é trabalho manual, estimado em 540 termos. As categorias mais frequentes cobrem a maior parte do catálogo, então dá para começar pelas 80 principais.
 
@@ -50,4 +50,4 @@ Medicamento sem preço publicado fica sem informação clínica, porque a fonte 
 
 ## Quando reabrir
 
-Quando a busca por sintoma entrar no escopo. Aí a ingestão de bula volta como job agendado no worker, com checkpoint por número de registro, PDF em disco e texto extraído no mesmo banco do catálogo — a extração é tratável porque a bula do paciente tem seções obrigatórias com títulos fixos, definidas pela RDC 47/2009.
+Quando a busca por sintoma entrar no escopo. Aí a ingestão de bula volta como job agendado no worker, com checkpoint por número de registro, PDF em disco e texto extraído no mesmo banco do catálogo. A extração é tratável porque a bula do paciente tem seções obrigatórias com títulos fixos, definidas pela RDC 47/2009.

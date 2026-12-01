@@ -1,4 +1,4 @@
-# 0003 — Monolito modular
+# ADR 0003: Monolito modular
 
 **Status:** aceita · **Data:** 08/08/2026
 
@@ -14,16 +14,16 @@ O deploy é em um servidor, com um PostgreSQL.
 
 Monolito modular, com duas unidades deployáveis:
 
-- `Remedin.Api` — busca e ficha do medicamento
-- `Remedin.Worker` — execução das cargas
+- `Remedin.Api`: busca e ficha do medicamento
+- `Remedin.Worker`: execução das cargas
 
 As camadas ficam em projetos separados, conforme a [ADR 0004](0004-clean-architecture-e-cqrs.md).
 
-Os contextos delimitados — catálogo, preço, bula — são pastas dentro de cada camada, não projetos separados.
+Os contextos delimitados (catálogo, preço e bula) são pastas dentro de cada camada, não projetos separados.
 
 API e worker são separados porque a carga é agendada, não deve ser disparada por tráfego web, e precisa poder rodar sob demanda para reprocessar. Também é o que dá isolamento de falha: uma carga travada não afeta a busca, porque são processos diferentes.
 
-## Por quê
+## Justificativa
 
 Separar as ingestões em serviços próprios não se paga neste volume:
 

@@ -1,50 +1,68 @@
 # Runbook
 
-Como operar o Remedin publicado. Organizado por situação: procure o que está acontecendo, não a tecnologia.
+Procedimentos de operação do Remedin em produção, organizados por situação.
 
-Para rodar na máquina local, veja a seção "Rodando localmente" do [README](../README.md).
+Para executar o projeto localmente, consulte a seção "Execução local" do [README](../README.md).
 
-## Onde cada peça roda
+## Componentes em produção
 
-| Peça | Onde | Endereço |
+| Componente | Hospedagem | Endereço ou local |
 |---|---|---|
 | Interface | Render, site estático | https://remedin.onrender.com |
 | API | Render, Docker, região Ohio | https://remedin-api.onrender.com |
-| Banco | Neon, PostgreSQL 18, região us-east-2 (Ohio) | painel do Neon |
-| Carga de dados | GitHub Actions, toda segunda às 06:17 | aba Actions → Carga de dados |
-| Migrations | GitHub Actions, disparo manual | aba Actions → Migrations |
-| Verificação diária | GitHub Actions, todo dia às 08:43 | aba Actions → Verificação de produção |
+| Banco de dados | Neon, PostgreSQL 18, região us-east-2 (Ohio) | Painel do Neon |
+| Carga de dados | GitHub Actions, toda segunda-feira às 06:17 (horário de Brasília) | Actions → Carga de dados |
+| Migrations | GitHub Actions, automático no merge com migration nova, ou manual | Actions → Migrations |
+| Verificação diária | GitHub Actions, todos os dias às 08:43 (horário de Brasília) | Actions → Verificação de produção |
 
-A configuração dos dois serviços do Render está em [`render.yaml`](../render.yaml). Mudar o arquivo e mergear na `main` é o que muda o serviço.
+A configuração dos serviços do Render está em [`render.yaml`](../render.yaml). Alterações nesse arquivo passam a valer após o merge na `main`.
 
-A string de conexão do banco existe em dois lugares, com o mesmo valor:
+A string de conexão do banco é configurada em dois lugares, com o mesmo valor:
 
-- GitHub: secret `DATABASE_CONNECTION`, usado pela carga e pelas migrations
-- Render: variável `ConnectionStrings__Remedin` do serviço `remedin-api`
+- GitHub: secret `DATABASE_CONNECTION`, usado pela carga e pelas migrations;
+- Render: variável `ConnectionStrings__Remedin` do serviço `remedin-api`.
 
-O formato é o do Npgsql, e não a URL que o Neon mostra:
+O formato é o do Npgsql, diferente da URL exibida pelo Neon:
 
 ```
 Host=...neon.tech;Database=neondb;Username=neondb_owner;Password=...;SSL Mode=Require;Channel Binding=Require
 ```
 
-## Publicar uma mudança
+## Publicação de mudanças
 
-Merge na `main`. A CI roda, e quando passa o Render publica sozinho o que mudou: a API se o código .NET ou o `Dockerfile` mudaram, o front se `src/Remedin.Web` mudou.
+Após o merge na `main`, o pipeline de CI é executado e, se aprovado, o Render publica automaticamente o que foi alterado: a API, quando há mudança no código .NET ou no `Dockerfile`, e a interface, quando há mudança em `src/Remedin.Web`.
 
-**Se a mudança tem migration**, rode o workflow Migrations logo depois do merge. O Render publica a API em paralelo, e por alguns minutos a versão nova pode estar no ar com o schema antigo. Para isso não quebrar nada, a migration precisa ser compatível com a versão anterior da API: acrescentar coluna pode, apagar ou renomear coluna que a versão no ar usa não pode. Quando for preciso, divida em duas entregas — primeiro a API deixa de usar a coluna, depois a migration remove.
+### Mudanças com migration
 
-## Aplicar migration
+O workflow de migrations é executado automaticamente quando o merge altera a pasta `src/Remedin.Infrastructure/Persistence/Migrations` ([ADR 0018](adr/0018-migrations-automaticas.md)). O Render publica a API em paralelo, portanto, por alguns minutos, a versão nova pode estar em execução com o schema anterior, ou o inverso.
 
-Actions → Migrations → Run workflow. Aplica só o que falta; rodar com o banco em dia não faz nada.
+Por esse motivo, toda migration deve ser compatível com a versão anterior da API:
+
+- **Permitido:** criar tabela, acrescentar coluna ou índice.
+- **Não permitido em uma única entrega:** remover ou renomear tabela ou coluna utilizada pela versão em produção. Nesse caso, divida a mudança em duas entregas: primeiro publique a API sem uso da estrutura e, em seguida, publique a migration que a remove.
+
+**Migration que acrescenta coluna calculada na carga** (por exemplo, `presentations.institutional`): a coluna é criada com valor padrão. Após o merge, execute a carga de dados com a opção "reprocessar" marcada para preencher os valores.
+
+### Aplicar migration manualmente
+
+Actions → Migrations → Run workflow. Apenas as migrations pendentes são aplicadas. Executar com o banco atualizado não altera nada.
 
 ## Carga de dados
 
-Roda sozinha toda segunda. Quando a fonte não publicou arquivo novo, a execução termina como `Skipped` sem gravar nada — é o normal na maioria das semanas.
+A carga é executada automaticamente toda segunda-feira, nesta ordem:
 
-**Forçar uma carga**, por exemplo depois de mudar a regra de leitura: Actions → Carga de dados → Run workflow, marcando "reprocessar".
+| Etapa | Fonte | Frequência de publicação da fonte |
+|---|---|---|
+| Registro | ANVISA, medicamentos registrados | Mensal |
+| Preço | CMED, lista de preços | Mensal |
+| Bulas | ANVISA, lista de bulas | Variável |
+| Faixas de IP | DB-IP, IP to City Lite | Mensal |
 
-**Histórico**, além da aba Actions:
+Quando a fonte não publicou um arquivo novo, a etapa termina com o status `Skipped`, sem gravar dados. Esse é o comportamento esperado na maior parte das semanas. A etapa de faixas de IP verifica o mês da publicação antes de baixar o arquivo, que tem mais de 100 MB.
+
+**Forçar uma carga**, por exemplo após alterar uma regra de leitura: Actions → Carga de dados → Run workflow, com a opção "reprocessar" marcada.
+
+**Histórico de execuções**, além da aba Actions:
 
 ```sql
 SELECT source, outcome, rows_read, accepted, started_at
@@ -53,42 +71,45 @@ ORDER BY started_at DESC
 LIMIT 10;
 ```
 
-**Se a carga falhou**, o GitHub manda e-mail e os dados anteriores continuam no ar. No log do job:
+**Falha na carga:** o GitHub envia um e-mail, e os dados da carga anterior continuam disponíveis. Uma falha em uma etapa não desfaz as etapas anteriores: se a carga das faixas de IP falhar, por exemplo, o catálogo atualizado permanece gravado. Verifique o log do job:
 
-- Erro de rede ou HTTP: a fonte estava fora do ar. Rode de novo mais tarde.
-- "Cobertura do cruzamento abaixo do mínimo": menos de 95% dos preços casaram com um medicamento registrado. Quase sempre significa que a CMED mudou o formato do arquivo. Não force a carga — investigue o arquivo primeiro.
+- **Erro de rede ou HTTP:** a fonte estava indisponível. Execute novamente mais tarde.
+- **"Cobertura do cruzamento abaixo do mínimo":** menos de 95% dos preços corresponderam a um medicamento registrado. Normalmente indica mudança no formato do arquivo da CMED. Não force a carga antes de analisar o arquivo.
+- **`relation "..." does not exist`:** uma migration não foi aplicada. Execute o workflow de migrations e, em seguida, a carga.
 
-## Trocar a senha do banco
+## Troca da senha do banco
 
-Necessário sempre que a senha aparecer em qualquer lugar fora dos dois cofres: chat, issue, commit, log, print de tela. Os logs do GitHub Actions deste repositório são públicos.
+Obrigatória sempre que a senha for exposta fora dos dois locais de configuração, como em chat, issue, commit, log ou captura de tela. Os logs do GitHub Actions deste repositório são públicos.
 
 1. Neon → projeto `remedin` → Connect → Reset password.
 2. GitHub → Settings → Secrets and variables → Actions → editar `DATABASE_CONNECTION`.
 3. Render → `remedin-api` → Environment → editar `ConnectionStrings__Remedin` → salvar e publicar.
 
-Entre os passos 1 e 3 a API fica sem banco. Faça os três em sequência.
+Entre os passos 1 e 3, a API fica sem acesso ao banco. Execute os três passos em sequência.
 
-## Quando algo dá errado
+## Resolução de problemas
 
-**A primeira busca demora uns 25 segundos.** Normal: a API estava dormindo. A tela avisa depois de 4 segundos.
+**A primeira consulta leva cerca de 25 segundos.** Comportamento esperado: a API estava suspensa por inatividade. A interface exibe um aviso de carregamento após 2,5 segundos de espera.
 
-**O site abre, mas nenhuma busca carrega, e o console do navegador fala em CORS.** O endereço do front não bate com `Cors__AllowedOrigins__0` no `render.yaml`.
+**O site abre, mas nenhuma consulta carrega, e o console do navegador indica erro de CORS.** O endereço da interface não corresponde a `Cors__AllowedOrigins__0` no `render.yaml`.
 
-**`/health` responde 503.** O log da API no Render mostra a causa na linha do health check. "Timeout" logo depois de um período parado é o Neon acordando, e passa sozinho. "Password authentication failed" é a senha — veja a seção acima.
+**`/health` retorna 503.** O log da API no Render informa a causa na linha do health check. "Timeout" logo após um período de inatividade indica que o Neon está sendo retomado e se resolve sozinho. "Password authentication failed" indica problema de senha: veja a seção anterior.
 
-**A verificação diária falhou.** Abra o job: o nome do passo que falhou diz o que parou — a API, a busca, o site ou a rota da ficha.
+**A verificação diária falhou.** O nome da etapa com falha indica o componente afetado: API, busca, site ou ficha.
 
-**Os agendamentos pararam de rodar.** O GitHub desliga agendamento de repositório público depois de 60 dias sem nenhum commit, e avisa por e-mail antes. Para religar: Actions → o workflow → Enable workflow.
+**O estado não é detectado automaticamente.** Verifique se a última execução da etapa de faixas de IP terminou com sucesso e se a tabela `ip_state_ranges` contém registros. Na ausência de detecção, o site usa SP e o funcionamento não é afetado.
+
+**Os agendamentos deixaram de ser executados.** O GitHub desativa agendamentos de repositórios públicos após 60 dias sem commits e envia um aviso por e-mail. Para reativar: Actions → workflow → Enable workflow.
 
 ## Limites dos planos gratuitos
 
-| Serviço | Limite | Consequência |
+| Serviço | Limite | Efeito |
 |---|---|---|
-| Render, API | Dorme depois de 15 minutos sem acesso; 0,1 CPU e 512 MB | Primeira requisição leva 25 s (medido em 26/10/2026); acordada, 0,2 s |
-| Render, site | Servido por CDN | Não dorme |
-| Neon | 1 GB de armazenamento; compute suspende quando parada | O banco ocupa cerca de 100 MB depois da carga |
-| GitHub Actions | Minutos ilimitados em repositório público | Agendamentos desligados depois de 60 dias sem atividade |
+| Render, API | Suspensão após 15 minutos sem acesso; 0,1 CPU e 512 MB de memória | A primeira requisição leva cerca de 25 segundos; as seguintes, cerca de 0,2 segundo |
+| Render, interface | Distribuída por CDN | Não é suspensa |
+| Neon | 1 GB de armazenamento por projeto; 100 horas de processamento por mês; suspensão após 5 minutos ocioso | O banco ocupa cerca de 110 MB, incluindo 12 MB de faixas de IP |
+| GitHub Actions | Minutos ilimitados em repositório público | Agendamentos desativados após 60 dias sem atividade |
 
-**Não use monitor externo que acesse o site a cada poucos minutos.** Ele manteria a API e o banco acordados o tempo todo, e o plano gratuito do Neon tem limite de horas de processamento. A verificação diária existe para cobrir isso sem esse custo.
+**Não utilize monitoramento externo com acessos frequentes.** Ele manteria a API e o banco ativos continuamente, e o plano gratuito do Neon limita as horas de processamento. A verificação diária cobre essa necessidade sem esse custo.
 
-**Antes de apresentar o projeto**, abra o site um minuto antes, para a API já estar acordada.
+**Antes de uma apresentação**, acesse o site alguns minutos antes, para que a API já esteja ativa.

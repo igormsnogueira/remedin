@@ -1,4 +1,4 @@
-# 0009 — Fonte de verdade por campo
+# ADR 0009: Fonte de verdade por campo
 
 **Status:** aceita · **Data:** 24/08/2026
 
@@ -29,7 +29,7 @@ Sem regra escrita, cada carga sobrescreveria o que a outra gravou, e o resultado
 
 A carga de preço atualiza apenas os campos da coluna CMED, e nunca apaga um valor existente quando a CMED não publica aquele campo.
 
-## Por quê
+## Justificativa
 
 **A ANVISA manda na identidade.** Nome e detentor do registro são o ato regulatório; a CMED lista quem comercializa, o que é informação de mercado. Se a CMED nomeia o produto de outro jeito, quem está certo é o registro.
 

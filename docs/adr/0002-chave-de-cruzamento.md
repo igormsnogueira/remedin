@@ -1,4 +1,4 @@
-# 0002 — Cruzamento de preço e registro pelo número de registro
+# ADR 0002: Cruzamento de preço e registro pelo número de registro
 
 **Status:** aceita · **Data:** 03/08/2026
 
@@ -20,7 +20,7 @@ REGISTRO (CMED)   1705600230032
 
 A normalização fica dentro do objeto de valor `NumeroRegistro`, num lugar só.
 
-## Por quê
+## Justificativa
 
 O cruzamento das bases completas casou 25.691 das 25.702 linhas de preço: 99,96%. As onze sem par vêm de dois registros.
 

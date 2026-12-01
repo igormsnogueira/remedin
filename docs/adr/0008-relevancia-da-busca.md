@@ -1,4 +1,4 @@
-# 0008 — Relevância da busca
+# ADR 0008: Relevância da busca
 
 **Status:** aceita · **Data:** 23/08/2026
 
@@ -36,7 +36,7 @@ Registro ativo ordena antes de inativo, para a mesma nota.
 
 Termo com menos de três caracteres devolve vazio: abaixo disso o trigrama casa com quase todo o catálogo.
 
-## Por quê
+## Justificativa
 
 Somar, e não pegar o maior, faz um produto que casa no nome **e** no princípio ativo passar à frente de quem casa só num dos dois. Era essa a informação que se perdia.
 
@@ -48,7 +48,7 @@ Verificado contra a base real: `dipirona`, `dipirna`, `dorflex` e `acido acetils
 
 Os pesos são um chute calibrado, não uma verdade. Ficam em números legíveis dentro da consulta justamente para serem ajustados quando um caso novo mostrar onde erram.
 
-A consulta é SQL escrito à mão, não LINQ. As duas estratégias combinadas não têm tradução natural, e essa consulta define a qualidade do produto — vale poder lê-la inteira num lugar só.
+A consulta é SQL escrito à mão, não LINQ. As duas estratégias combinadas não têm tradução natural, e essa consulta define a qualidade do produto, por isso precisa estar legível em um único lugar.
 
 Alterar o peso de um campo exige recriar a coluna gerada, porque ela é materializada. Com 32 mil linhas isso leva segundos.
 
@@ -56,4 +56,4 @@ O radicalizador do português pode igualar um sintoma a um nome de marca. `azia`
 
 Buscar um princípio ativo comum devolve muitos produtos com o mesmo nome, de fabricantes diferentes. São registros distintos e a lista está correta, mas visualmente parece repetição: `dipirona` traz cinco linhas escritas "DIPIRONA".
 
-Decisão de interface, anotada aqui para não se perder: o resultado exibe **nome e fabricante juntos**, no formato `DIPIRONA — Laboratório Teuto`. É o que diferencia as linhas sem esconder produto, e o fabricante é justamente o que muda o preço entre genéricos equivalentes. Agrupar por nome fica descartado por ora, porque esconderia a opção mais barata.
+Decisão de interface, anotada aqui para não se perder: o resultado exibe **nome e fabricante juntos**, no formato `DIPIRONA (Laboratório Teuto)`. É o que diferencia as linhas sem esconder produto, e o fabricante é justamente o que muda o preço entre genéricos equivalentes. Agrupar por nome foi descartado nesta versão, porque esconderia a opção mais barata.
