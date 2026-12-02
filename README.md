@@ -85,7 +85,7 @@ O **Remedin** cruza as bases abertas da ANVISA e da CMED e apresenta, em linguag
     <td align="center" width="25%"><h3>8.821</h3><sub>medicamentos com link para a bula</sub></td>
   </tr>
   <tr>
-    <td align="center"><h3>232</h3><sub>testes automatizados</sub></td>
+    <td align="center"><h3>319</h3><sub>testes automatizados</sub></td>
     <td align="center"><h3>19</h3><sub>decisões de arquitetura registradas</sub></td>
     <td align="center"><h3>4</h3><sub>fontes públicas atualizadas toda semana</sub></td>
     <td align="center"><h3>R$ 0</h3><sub>de custo mensal de infraestrutura</sub></td>
@@ -163,10 +163,11 @@ API e worker são unidades de deploy separadas, e não microsserviços: as fonte
 
 ## ✅ Qualidade
 
-- **232 testes** em cinco projetos: domínio, aplicação, leitura das fontes, arquitetura e integração.
+- **319 testes automatizados**: 232 no back-end, em cinco projetos (domínio, aplicação, leitura das fontes, arquitetura e integração), e 87 no front-end.
 - **Testes de integração com PostgreSQL 18 real**, em contêiner (Testcontainers), cobrindo busca, ficha, equivalentes, finalidades e carga ([ADR 0019](docs/adr/0019-testes-de-integracao.md)).
 - **Testes de arquitetura** (NetArchTest) que garantem a regra de dependência entre camadas.
-- **CI** com build em Release e avisos tratados como erro (`-warnaserror`).
+- **Testes do front-end** (Vitest e Testing Library) cobrindo a interpretação das embalagens da CMED, o preço por unidade, os favoritos, a detecção do estado e os componentes de busca.
+- **CI** com build em Release, avisos tratados como erro (`-warnaserror`), lint e testes do front-end.
 - **Verificação diária de produção**: API, busca, site e ficha.
 - **19 ADRs** registrando o contexto e a justificativa de cada decisão relevante.
 
@@ -175,7 +176,7 @@ API e worker são unidades de deploy separadas, e não microsserviços: as fonte
 ## 🛠️ Tecnologias
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=cs,dotnet,postgres,react,ts,vite,docker,githubactions" alt="C#, .NET, PostgreSQL, React, TypeScript, Vite, Docker e GitHub Actions">
+  <img src="https://skillicons.dev/icons?i=cs,dotnet,postgres,react,ts,vite,vitest,docker,githubactions" alt="C#, .NET, PostgreSQL, React, TypeScript, Vite, Vitest, Docker e GitHub Actions">
 </p>
 
 | Camada | Tecnologia |
@@ -183,7 +184,7 @@ API e worker são unidades de deploy separadas, e não microsserviços: as fonte
 | **Back-end** | .NET 9, ASP.NET Core Minimal API, Entity Framework Core 9 com Npgsql |
 | **Banco de dados** | PostgreSQL 18, `tsvector`, `pg_trgm`, `unaccent` e `COPY` binário |
 | **Front-end** | React 19, TypeScript, Vite, React Router, CSS Modules |
-| **Testes** | xUnit, NetArchTest, Testcontainers |
+| **Testes** | xUnit, NetArchTest, Testcontainers, Vitest, Testing Library |
 | **Infraestrutura** | Docker, GitHub Actions, Render e Neon, todos em planos gratuitos |
 
 <details>
@@ -257,10 +258,11 @@ A interface abre em `http://localhost:5173` e consome a API pelo endereço defin
 <br>
 
 ```bash
-dotnet test
+dotnet test                         # back-end
+cd src/Remedin.Web && npm test      # front-end
 ```
 
-Os testes de integração iniciam um PostgreSQL 18 em contêiner, por isso o Docker precisa estar em execução.
+Os testes de integração do back-end iniciam um PostgreSQL 18 em contêiner, por isso o Docker precisa estar em execução.
 
 </details>
 
