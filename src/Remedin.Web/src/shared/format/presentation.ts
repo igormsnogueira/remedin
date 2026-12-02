@@ -150,7 +150,7 @@ function describeMeasure(form: Form, rest: string): string {
   const main = rest.split('+')[0] ?? ''
 
   const volumeMatch = /X ([\d,.]+) (ML|G|L)\b/.exec(main)
-  const volume = volumeMatch ? `${volumeMatch[1]} ${volumeMatch[2]?.toLowerCase()}` : null
+  const volume = volumeMatch ? `${volumeMatch[1]} ${unitSymbol(volumeMatch[2])}` : null
 
   const container = main.split(' ').find((word) => word in CONTAINERS)
   const name = container ? CONTAINERS[container] : undefined
@@ -204,6 +204,11 @@ function form(tokens: string, singular: string, pluralForm: string): Form {
 
 function measured(tokens: string, name: string): Form {
   return { tokens: tokens.split(' '), singular: name, plural: name, countable: false }
+}
+
+// Litro em maiúscula, como no rótulo, para não confundir com o número 1.
+function unitSymbol(unit: string | undefined): string {
+  return unit === 'L' ? 'L' : (unit?.toLowerCase() ?? '')
 }
 
 function plural(word: string): string {
