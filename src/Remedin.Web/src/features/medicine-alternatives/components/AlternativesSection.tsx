@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { useSelectedState } from '@/app/providers/useSelectedState'
 import { ApiLoading } from '@/shared/api/ApiLoading'
@@ -151,13 +151,21 @@ function isComparable(alternative: MedicineAlternative, reference: ComparisonRef
 
 function AlternativeList({ items }: { items: MedicineAlternative[] }) {
   const [expanded, setExpanded] = useState(false)
+  const list = useRef<HTMLUListElement>(null)
+
+  // O botão some ao expandir. Sem isto, o foco do teclado voltaria ao início da página.
+  useEffect(() => {
+    if (expanded) {
+      list.current?.children.item(VISIBLE)?.querySelector('a')?.focus()
+    }
+  }, [expanded])
 
   const shown = expanded ? items : items.slice(0, VISIBLE)
   const hidden = items.length - shown.length
 
   return (
     <div className={styles.listBlock}>
-      <ul className={styles.list}>
+      <ul className={styles.list} ref={list}>
         {shown.map((alternative) => (
           <AlternativeRow key={alternative.registrationNumber} alternative={alternative} />
         ))}

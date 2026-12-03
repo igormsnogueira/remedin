@@ -85,7 +85,7 @@ O **Remedin** cruza as bases abertas da ANVISA e da CMED e apresenta, em linguag
     <td align="center" width="25%"><h3>8.821</h3><sub>medicamentos com link para a bula</sub></td>
   </tr>
   <tr>
-    <td align="center"><h3>319</h3><sub>testes automatizados</sub></td>
+    <td align="center"><h3>326</h3><sub>testes automatizados</sub></td>
     <td align="center"><h3>19</h3><sub>decisões de arquitetura registradas</sub></td>
     <td align="center"><h3>4</h3><sub>fontes públicas atualizadas toda semana</sub></td>
     <td align="center"><h3>R$ 0</h3><sub>de custo mensal de infraestrutura</sub></td>
@@ -163,7 +163,7 @@ API e worker são unidades de deploy separadas, e não microsserviços: as fonte
 
 ## ✅ Qualidade
 
-- **319 testes automatizados**: 232 no back-end, em cinco projetos (domínio, aplicação, leitura das fontes, arquitetura e integração), e 87 no front-end.
+- **326 testes automatizados**: 232 no back-end, em cinco projetos (domínio, aplicação, leitura das fontes, arquitetura e integração), e 94 no front-end.
 - **Testes de integração com PostgreSQL 18 real**, em contêiner (Testcontainers), cobrindo busca, ficha, equivalentes, finalidades e carga ([ADR 0019](docs/adr/0019-testes-de-integracao.md)).
 - **Testes de arquitetura** (NetArchTest) que garantem a regra de dependência entre camadas.
 - **Testes do front-end** (Vitest e Testing Library) cobrindo a interpretação das embalagens da CMED, o preço por unidade, os favoritos, a detecção do estado e os componentes de busca.
@@ -290,6 +290,7 @@ Nesse modo a API usa a configuração por variáveis de ambiente, como em produ�
 | [Decisões de arquitetura](docs/adr/) | 19 ADRs com contexto, decisão, justificativa e consequências |
 | [Análise da base da ANVISA](docs/analise-dados-anvisa.md) | Estrutura, volume e qualidade dos dados de registro |
 | [Análise da base da CMED](docs/analise-dados-cmed.md) | Estrutura dos preços e cobertura do cruzamento com o registro |
+| [Acessibilidade e desempenho](docs/acessibilidade-e-desempenho.md) | Verificações de acessibilidade pelo padrão internacional WCAG, contraste, tamanho dos botões, carregamento e melhorias aplicadas |
 | [Runbook](docs/runbook.md) | Publicação, migrations, cargas, troca de senha e resolução de problemas |
 
 ### Fontes de dados

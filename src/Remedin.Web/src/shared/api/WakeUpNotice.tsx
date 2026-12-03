@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import { LogoMark } from '@/shared/ui/Logo/Logo'
 
@@ -8,9 +8,29 @@ import styles from './WakeUpNotice.module.css'
 
 const READY_FOR_MS = 1600
 
+// Enquanto o servidor liga, nenhuma consulta responde. O aviso fica no centro e bloqueia a
+// página para que ninguém clique em algo que ainda não funciona.
 export function WakeUpNotice() {
   const phase = useSyncExternalStore(subscribeApiPhase, getApiPhase, () => 'idle' as const)
   const seconds = useSecondsSince(phase === 'waking' ? getWakingSince() : null)
+  const dialog = useRef<HTMLDialogElement>(null)
+
+  const visible = phase === 'waking' || phase === 'woke'
+
+  // showModal deixa o resto da página inerte e mantém o foco dentro do aviso.
+  useEffect(() => {
+    const element = dialog.current
+
+    if (!element) {
+      return
+    }
+
+    if (visible && !element.open) {
+      element.showModal()
+    } else if (!visible && element.open) {
+      element.close()
+    }
+  }, [visible])
 
   useEffect(() => {
     if (phase !== 'woke') {
@@ -21,40 +41,40 @@ export function WakeUpNotice() {
     return () => window.clearTimeout(timer)
   }, [phase])
 
-  const visible = phase === 'waking' || phase === 'woke'
-
   return (
-    <div className={styles.region} role="status">
+    <dialog
+      ref={dialog}
+      className={styles.dialog}
+      aria-labelledby="wake-up-title"
+      data-ready={phase === 'woke'}
+      onCancel={(event) => event.preventDefault()}
+    >
       {visible && (
-        <div className={styles.notice} data-ready={phase === 'woke'}>
+        <div className={styles.notice}>
           <span className={styles.mark} aria-hidden="true">
-            <LogoMark size={36} />
+            <LogoMark size={40} />
           </span>
 
-          <div className={styles.body}>
-            <p className={styles.title}>
-              {phase === 'woke' ? 'Pronto!' : 'Preparando os preços para você'}
-            </p>
+          <p className={styles.title} id="wake-up-title" aria-live="polite">
+            {phase === 'woke' ? 'Pronto!' : 'Preparando os preços para você'}
+          </p>
 
-            {phase === 'waking' && (
-              <p className={styles.text}>
-                A primeira consulta pode levar até um minuto. Depois disso, tudo fica rápido.
-              </p>
-            )}
+          <p className={styles.text}>
+            {phase === 'woke'
+              ? 'Daqui em diante, as consultas são rápidas.'
+              : 'A primeira consulta pode levar até um minuto. Depois disso, tudo fica rápido.'}
+          </p>
 
-            <div className={styles.progress} aria-hidden="true">
-              <span className={styles.bar} />
-            </div>
+          <div className={styles.progress} aria-hidden="true">
+            <span className={styles.bar} />
           </div>
 
-          {phase === 'waking' && (
-            <span className={`${styles.seconds} numeric`} aria-hidden="true">
-              {seconds}s
-            </span>
-          )}
+          <span className={`${styles.seconds} numeric`} aria-hidden="true">
+            {phase === 'waking' && `${seconds}s`}
+          </span>
         </div>
       )}
-    </div>
+    </dialog>
   )
 }
 

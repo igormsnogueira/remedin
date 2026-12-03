@@ -60,7 +60,7 @@
 
   .navLink {
     display: inline-block;
-    padding-block: var(--space-2xs);
+    padding-block: var(--space-xs);
     padding-inline: var(--space-xs);
     border-radius: var(--radius-sm);
 

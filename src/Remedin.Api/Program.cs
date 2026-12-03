@@ -42,7 +42,10 @@ app.UseCors(FrontendCors);
 
 app.MapHealthChecks("/health");
 
-app.MapGet("/estados", () => StateOptions.All);
+// Curto o bastante para a carga semanal aparecer no mesmo dia.
+var catalogCache = TimeSpan.FromMinutes(10);
+
+app.MapGet("/estados", () => StateOptions.All).CacheInBrowser(TimeSpan.FromDays(1));
 
 // O IP serve só para esta consulta: não vai para o log nem para o banco.
 app.MapGet("/localizacao", async (
@@ -84,7 +87,7 @@ app.MapGet("/medicamentos", async (
     var results = await search.SearchAsync(q, uf, Page.Of(pagina, limite), cancellationToken);
 
     return Results.Ok(new SearchResults(q, uf.ToUpperInvariant(), rate, results));
-});
+}).CacheInBrowser(catalogCache);
 
 app.MapGet("/medicamentos/{registro}", async (
     string registro,
@@ -100,11 +103,12 @@ app.MapGet("/medicamentos/{registro}", async (
     var medicine = await details.FindAsync(registro, uf, cancellationToken);
 
     return medicine is null ? Results.NotFound() : Results.Ok(medicine);
-});
+}).CacheInBrowser(catalogCache);
 
 app.MapGet("/finalidades", async (
     IMedicinePurposes purposes,
-    CancellationToken cancellationToken) => await purposes.ListAsync(cancellationToken));
+    CancellationToken cancellationToken) => await purposes.ListAsync(cancellationToken))
+    .CacheInBrowser(TimeSpan.FromHours(1));
 
 app.MapGet("/finalidades/{codigo}", async (
     string codigo,
@@ -122,7 +126,7 @@ app.MapGet("/finalidades/{codigo}", async (
     var result = await purposes.FindAsync(codigo, uf, Page.Of(pagina, limite), cancellationToken);
 
     return result is null ? Results.NotFound() : Results.Ok(result);
-});
+}).CacheInBrowser(catalogCache);
 
 app.MapGet("/medicamentos/{registro}/alternativas", async (
     string registro,
@@ -138,7 +142,7 @@ app.MapGet("/medicamentos/{registro}/alternativas", async (
     var result = await alternatives.FindAsync(registro, uf, cancellationToken);
 
     return result is null ? Results.NotFound() : Results.Ok(result);
-});
+}).CacheInBrowser(catalogCache);
 
 app.Run();
 
