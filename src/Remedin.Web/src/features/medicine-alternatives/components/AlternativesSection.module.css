@@ -37,8 +37,9 @@
     background-color: var(--color-surface);
   }
 
+  /* Alvos de toque com pelo menos 44 px de altura: o público inclui muitos idosos. */
   .showMore {
-    padding: var(--space-3xs) 0;
+    padding: var(--space-xs) 0;
     border: 0;
     background: none;
     color: var(--color-accent);
@@ -50,7 +51,7 @@
   }
 
   .more summary {
-    margin-block: var(--space-2xs);
+    padding-block: var(--space-xs);
     color: var(--color-accent);
     font-size: var(--text-sm);
     font-weight: 700;

@@ -1,66 +1,65 @@
 @layer components {
-  .region {
-    position: fixed;
-    inset-inline: var(--space-sm);
-    inset-block-end: var(--space-sm);
-    z-index: 10;
-    display: flex;
-    justify-content: center;
-    pointer-events: none;
-  }
-
-  .notice {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--space-sm);
-
-    inline-size: min(100%, 30rem);
-    padding: var(--space-sm) var(--space-md);
+  .dialog {
+    inline-size: min(100% - 2 * var(--space-sm), 24rem);
+    margin: auto;
+    padding: 0;
+    border: 0;
     border-radius: var(--radius-lg);
     background-color: var(--color-heading);
     color: white;
-    box-shadow: 0 18px 50px rgb(0 0 0 / 28%);
-    pointer-events: auto;
+    box-shadow: 0 24px 60px rgb(0 0 0 / 30%);
+  }
 
+  .dialog[open] {
     animation: notice-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .dialog::backdrop {
+    background-color: rgb(15 61 47 / 55%);
+    animation: backdrop-in 300ms ease-out both;
+  }
+
+  .dialog:focus {
+    outline: none;
+  }
+
+  .notice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2xs);
+
+    padding: var(--space-lg) var(--space-md) var(--space-md);
+    text-align: center;
   }
 
   .mark {
     display: grid;
     place-items: center;
-    inline-size: 3rem;
-    block-size: 3rem;
+    inline-size: 4rem;
+    block-size: 4rem;
+    margin-block-end: var(--space-2xs);
     border-radius: 50%;
     background-color: color-mix(in oklab, white 10%, transparent);
     animation: wobble 1.6s ease-in-out infinite;
   }
 
-  .body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3xs);
-  }
-
   .title {
-    font-weight: 700;
-  }
-
-  .text {
-    color: color-mix(in oklab, white 78%, var(--color-heading));
-    font-size: var(--text-xs);
-  }
-
-  .seconds {
-    color: var(--color-accent-light);
     font-size: var(--text-lg);
     font-weight: 700;
   }
 
+  .text {
+    max-inline-size: 30ch;
+    color: color-mix(in oklab, white 78%, var(--color-heading));
+    font-size: var(--text-sm);
+  }
+
   .progress {
     overflow: hidden;
-    block-size: 0.3rem;
-    margin-block-start: var(--space-2xs);
+    inline-size: 100%;
+    block-size: 0.35rem;
+    margin-block-start: var(--space-sm);
     border-radius: var(--radius-pill);
     background-color: color-mix(in oklab, white 15%, transparent);
   }
@@ -75,20 +74,34 @@
     animation: progress 50s cubic-bezier(0.1, 0.6, 0.3, 1) both;
   }
 
-  .notice[data-ready='true'] .bar {
+  /* Altura fixa para o aviso não mudar de tamanho quando o contador some. */
+  .seconds {
+    min-block-size: 1.5em;
+    color: var(--color-accent-light);
+    font-size: var(--text-sm);
+    font-weight: 700;
+  }
+
+  .dialog[data-ready='true'] .bar {
     animation: none;
     transform: scaleX(1);
     transition: transform 300ms ease-out;
   }
 
-  .notice[data-ready='true'] .mark {
+  .dialog[data-ready='true'] .mark {
     animation: none;
   }
 
   @keyframes notice-in {
     from {
       opacity: 0;
-      transform: translateY(1.5rem);
+      transform: translateY(1rem) scale(0.97);
+    }
+  }
+
+  @keyframes backdrop-in {
+    from {
+      opacity: 0;
     }
   }
 

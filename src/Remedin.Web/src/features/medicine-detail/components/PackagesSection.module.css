@@ -107,6 +107,7 @@
   }
 
   .hospital summary {
+    padding-block: var(--space-xs);
     color: var(--color-accent);
     font-size: var(--text-sm);
     font-weight: 700;

@@ -1,15 +1,12 @@
 import { createBrowserRouter } from 'react-router-dom'
 
-import { FavoritesPage } from '@/features/favorites/pages/FavoritesPage'
-import { MedicineDetailPage } from '@/features/medicine-detail/pages/MedicineDetailPage'
-import { PurposeListPage } from '@/features/medicine-purposes/pages/PurposeListPage'
-import { PurposeMedicinesPage } from '@/features/medicine-purposes/pages/PurposeMedicinesPage'
 import { SearchPage } from '@/features/medicine-search/pages/SearchPage'
 
 import { AppLayout } from './layout/AppLayout'
 import { ErrorPage } from './layout/ErrorPage'
 import { NotFoundPage } from './layout/NotFoundPage'
 
+// A página inicial vai no pacote principal; as demais são baixadas na primeira visita a cada uma.
 export const router = createBrowserRouter([
   {
     path: '/',
@@ -19,12 +16,35 @@ export const router = createBrowserRouter([
       { index: true, Component: SearchPage, ErrorBoundary: ErrorPage },
       {
         path: 'medicamento/:registrationNumber',
-        Component: MedicineDetailPage,
+        lazy: async () => ({
+          Component: (await import('@/features/medicine-detail/pages/MedicineDetailPage'))
+            .MedicineDetailPage,
+        }),
         ErrorBoundary: ErrorPage,
       },
-      { path: 'finalidades', Component: PurposeListPage, ErrorBoundary: ErrorPage },
-      { path: 'finalidades/:code', Component: PurposeMedicinesPage, ErrorBoundary: ErrorPage },
-      { path: 'favoritos', Component: FavoritesPage, ErrorBoundary: ErrorPage },
+      {
+        path: 'finalidades',
+        lazy: async () => ({
+          Component: (await import('@/features/medicine-purposes/pages/PurposeListPage'))
+            .PurposeListPage,
+        }),
+        ErrorBoundary: ErrorPage,
+      },
+      {
+        path: 'finalidades/:code',
+        lazy: async () => ({
+          Component: (await import('@/features/medicine-purposes/pages/PurposeMedicinesPage'))
+            .PurposeMedicinesPage,
+        }),
+        ErrorBoundary: ErrorPage,
+      },
+      {
+        path: 'favoritos',
+        lazy: async () => ({
+          Component: (await import('@/features/favorites/pages/FavoritesPage')).FavoritesPage,
+        }),
+        ErrorBoundary: ErrorPage,
+      },
       { path: '*', Component: NotFoundPage },
     ],
   },
