@@ -1,4 +1,4 @@
-@layer reset, tokens, base, layout, components, utilities;
+/* A ordem das camadas é declarada em public/layers.css, carregado pelo index.html antes deste arquivo. */
 
 @import './reset.css';
 @import './tokens.css';
