@@ -1,0 +1,31 @@
+@layer components {
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+
+    inline-size: min(100%, 24rem);
+    margin-inline: auto;
+    margin-block: var(--space-xl);
+    padding: var(--space-lg) var(--space-md);
+    border: var(--border-thin);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+  }
+
+  .title {
+    color: var(--color-heading);
+    font-size: var(--text-2xl);
+    letter-spacing: -0.02em;
+  }
+
+  .intro {
+    color: var(--color-text-muted);
+  }
+
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+}

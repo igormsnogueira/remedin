@@ -42,7 +42,7 @@ O Remedin importa quatro fontes:
 | Lista de bulas da ANVISA | Data da bula vigente e link para o Bulário ([ADR 0015](adr/0015-bula-por-link-ao-bulario.md)) |
 | Faixas de IP da DB-IP | Sugestão do estado do usuário ([ADR 0014](adr/0014-estado-pela-conexao.md)) |
 
-O sistema não recebe dados de usuários. Não há cadastro nem login, e os favoritos ficam apenas no navegador ([ADR 0013](adr/0013-favoritos-no-navegador.md)), o que reduz a superfície de segurança e as obrigações relativas à LGPD.
+O sistema não recebe dados pessoais. Não há cadastro para o público, os favoritos ficam apenas no navegador ([ADR 0013](adr/0013-favoritos-no-navegador.md)) e a contagem de acessos grava apenas página, estado, tipo de aparelho e uma sessão aleatória, sem IP ([ADR 0020](adr/0020-contagem-de-acessos-sem-dados-pessoais.md)). Isso reduz a superfície de segurança e as obrigações relativas à LGPD.
 
 ## Nível 2: Contêineres
 
@@ -78,10 +78,10 @@ flowchart TB
 
 | Contêiner | Responsabilidade | Hospedagem |
 |---|---|---|
-| Remedin.Web | Interface: busca, ficha, finalidades e favoritos | Render, site estático |
-| Remedin.Api | Busca, ficha, equivalentes, finalidades e localização | Render, Docker |
+| Remedin.Web | Interface: busca, ficha, finalidades, favoritos e painel de acessos | Render, site estático |
+| Remedin.Api | Busca, ficha, equivalentes, finalidades, localização, registro de acessos e painel | Render, Docker |
 | Remedin.Worker | Cargas de registro, preço, bulas e faixas de IP | GitHub Actions, semanal |
-| PostgreSQL | Catálogo, preços, bulas, faixas de IP e histórico de cargas | Neon |
+| PostgreSQL | Catálogo, preços, bulas, faixas de IP, acessos e histórico de cargas | Neon |
 
 A API e o worker são unidades de deploy separadas. A carga é agendada, não deve ser disparada por tráfego web e precisa poder ser executada sob demanda para reprocessamento. A separação também isola falhas: uma carga interrompida não afeta a busca.
 
@@ -97,7 +97,8 @@ src/
 ├── Remedin.Application/       # Comandos, consultas e interfaces           → Domain
 │   ├── Catalog/Ingestion/     #   cargas de registro, preço e bulas
 │   ├── Catalog/Search/        #   busca, ficha, equivalentes e finalidades
-│   └── Location/              #   carga das faixas de IP e localização
+│   ├── Location/              #   carga das faixas de IP e localização
+│   └── Analytics/             #   registro e relatório de acessos
 ├── Remedin.Infrastructure/    # PostgreSQL, leitura das fontes, migrations → Application
 ├── Remedin.Api/               # Minimal API
 ├── Remedin.Worker/            # Execução das cargas
@@ -138,3 +139,4 @@ O front-end é organizado por funcionalidade (`features/`): busca, ficha, equiva
 | Comparação de formas líquidas e de liberação prolongada | [0017](adr/0017-comparacao-de-formas-medidas.md) |
 | Aplicação automática de migrations | [0018](adr/0018-migrations-automaticas.md) |
 | Testes de integração com PostgreSQL real | [0019](adr/0019-testes-de-integracao.md) |
+| Contagem de acessos sem dados pessoais | [0020](adr/0020-contagem-de-acessos-sem-dados-pessoais.md) |

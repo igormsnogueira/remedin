@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Remedin.Application.Analytics;
 using Remedin.Application.Catalog.Ingestion;
 using Remedin.Application.Catalog.Search;
 using Remedin.Application.Location;
@@ -42,6 +43,10 @@ public static class DependencyInjection
         services.AddScoped<PostgresIpStates>();
         services.AddScoped<IIpStateStore>(provider => provider.GetRequiredService<PostgresIpStates>());
         services.AddScoped<IStateLocator>(provider => provider.GetRequiredService<PostgresIpStates>());
+
+        services.AddScoped<PostgresAccessLog>();
+        services.AddScoped<IPageViewStore>(provider => provider.GetRequiredService<PostgresAccessLog>());
+        services.AddScoped<IAccessReport>(provider => provider.GetRequiredService<PostgresAccessLog>());
 
         services.AddSingleton<AnvisaRegistryReader>();
         services.AddSingleton<CmedPriceReader>();

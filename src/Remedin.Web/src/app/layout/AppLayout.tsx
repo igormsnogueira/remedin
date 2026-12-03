@@ -8,9 +8,11 @@ import { Logo } from '@/shared/ui/Logo/Logo'
 
 import styles from './AppLayout.module.css'
 import { useFocusOnNavigation } from './useFocusOnNavigation'
+import { usePageViewTracking } from './usePageViewTracking'
 
 export function AppLayout() {
   const main = useFocusOnNavigation<HTMLElement>()
+  usePageViewTracking()
 
   const { pathname } = useLocation()
   const showHeaderSearch = pathname !== '/'
@@ -72,6 +74,7 @@ export function AppLayout() {
             atualizados toda semana.
           </p>
           <p>Consulta informativa. Não substitui a orientação do médico ou do farmacêutico.</p>
+          <p>As visitas são contadas de forma anônima, sem guardar o endereço IP nem o que foi buscado.</p>
           <p>
             Estado sugerido pela conexão com dados de{' '}
             <a href="https://db-ip.com" rel="noopener">
