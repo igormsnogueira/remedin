@@ -1,0 +1,157 @@
+@layer components {
+  .dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    padding-block: var(--space-lg);
+  }
+
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-sm);
+  }
+
+  .title {
+    color: var(--color-heading);
+    font-size: var(--text-2xl);
+    letter-spacing: -0.02em;
+  }
+
+  .subtitle {
+    color: var(--color-text-muted);
+  }
+
+  .actions {
+    display: flex;
+    gap: var(--space-2xs);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: var(--space-sm);
+    padding: 0;
+    list-style: none;
+  }
+
+  /* O primeiro cartão fica escuro para o número de hoje se destacar. */
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+
+    padding: var(--space-md);
+    border: var(--border-thin);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+  }
+
+  .stat:first-child {
+    border-color: var(--color-heading);
+    background-color: var(--color-heading);
+    color: white;
+  }
+
+  .statLabel {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: 700;
+  }
+
+  .stat:first-child .statLabel,
+  .stat:first-child .statDetail {
+    color: color-mix(in oklab, white 78%, var(--color-heading));
+  }
+
+  .statValue {
+    color: var(--color-heading);
+    font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .stat:first-child .statValue {
+    color: white;
+  }
+
+  .statDetail {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+
+    padding: var(--space-md);
+    border: var(--border-thin);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+  }
+
+  .cardTitle {
+    color: var(--color-heading);
+    font-size: var(--text-base);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    gap: var(--space-sm);
+  }
+
+  .ranking {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: 0;
+    list-style: none;
+  }
+
+  .rankingItem {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-3xs) var(--space-sm);
+    font-size: var(--text-sm);
+  }
+
+  .rankingLabel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .rankingLabel a {
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+
+  .rankingValue {
+    font-weight: 700;
+  }
+
+  .track {
+    grid-column: 1 / -1;
+    overflow: hidden;
+    block-size: 0.4rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-border-soft);
+  }
+
+  .fill {
+    display: block;
+    block-size: 100%;
+    border-radius: inherit;
+    background-color: var(--color-accent);
+  }
+
+  .empty {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+}

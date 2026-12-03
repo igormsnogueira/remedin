@@ -24,13 +24,54 @@ interface ErrorBody {
   erro?: string
 }
 
-export async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
+interface RequestOptions {
+  method?: 'GET' | 'POST'
+  body?: unknown
+  signal?: AbortSignal
+  token?: string
+}
+
+export function get<T>(path: string, signal?: AbortSignal, token?: string): Promise<T> {
+  return request<T>(path, { signal, token })
+}
+
+export function post<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
+  return request<T>(path, { method: 'POST', body, signal })
+}
+
+// Envio sem resposta, usado no registro de acessos. Não entra no aviso de servidor
+// iniciando e uma falha não afeta a navegação.
+export function send(path: string, body: unknown): void {
+  fetch(`${baseUrl}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    keepalive: true,
+  }).catch(() => {})
+}
+
+async function request<T>(
+  path: string,
+  { method = 'GET', body, signal, token }: RequestOptions,
+): Promise<T> {
+  const headers: Record<string, string> = { Accept: 'application/json' }
+
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json'
+  }
+
+  if (token) {
+    headers.Authorization = `Bearer ${token}`
+  }
+
   const done = trackRequest()
   let response: Response
 
   try {
     response = await fetch(`${baseUrl}${path}`, {
-      headers: { Accept: 'application/json' },
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
       signal,
     })
   } catch (error) {

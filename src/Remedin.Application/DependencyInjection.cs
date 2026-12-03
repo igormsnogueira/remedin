@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Remedin.Application.Analytics;
 using Remedin.Application.Catalog.Ingestion;
 using Remedin.Application.Location;
 
@@ -13,6 +14,7 @@ public static class DependencyInjection
         services.AddScoped<ImportPriceList>();
         services.AddScoped<ImportLeaflets>();
         services.AddScoped<ImportIpStateRanges>();
+        services.AddScoped<RecordPageView>();
 
         return services;
     }

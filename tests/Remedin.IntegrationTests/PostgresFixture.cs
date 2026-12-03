@@ -30,7 +30,7 @@ public sealed class PostgresFixture : IAsyncLifetime
     public async Task ResetAsync()
     {
         await ExecuteAsync(
-            "TRUNCATE medicines, presentations, prices, leaflets, ip_state_ranges, ingestion_runs CASCADE;");
+            "TRUNCATE medicines, presentations, prices, leaflets, ip_state_ranges, ingestion_runs, page_views CASCADE;");
     }
 
     public async Task LoadAsync(IReadOnlyList<Medicine> registry, IReadOnlyList<PricedMedicine> prices)

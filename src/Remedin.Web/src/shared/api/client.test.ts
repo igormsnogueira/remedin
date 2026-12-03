@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { ApiError, get, query } from './client'
+import { ApiError, get, post, query } from './client'
 
 function respond(status: number, body?: unknown): void {
   vi.stubGlobal(
@@ -64,6 +64,34 @@ describe('get', () => {
     expect(error).toBeInstanceOf(ApiError)
     expect((error as ApiError).isNotFound).toBe(true)
     expect((error as ApiError).message).toBe('A requisição falhou com status 404.')
+  })
+
+  it('envia o token do painel no cabeçalho Authorization', async () => {
+    respond(200, {})
+
+    await get('/admin/resumo', undefined, 'token-do-painel')
+
+    expect(fetch).toHaveBeenCalledWith(
+      'http://api.test/admin/resumo',
+      expect.objectContaining({
+        headers: { Accept: 'application/json', Authorization: 'Bearer token-do-painel' },
+      }),
+    )
+  })
+
+  it('envia o corpo em JSON no POST', async () => {
+    respond(200, { token: 'abc', expiresAt: '2026-12-03T20:00:00Z' })
+
+    await post('/admin/login', { username: 'admin', password: 'segredo' })
+
+    expect(fetch).toHaveBeenCalledWith(
+      'http://api.test/admin/login',
+      expect.objectContaining({
+        method: 'POST',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'admin', password: 'segredo' }),
+      }),
+    )
   })
 
   it('repassa falhas de rede', async () => {

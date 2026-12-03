@@ -59,6 +59,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Testar
+        run: npm test
+
       # O script de build roda tsc antes do empacotamento, então erro de tipo
       # quebra aqui.
       #

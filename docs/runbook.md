@@ -14,6 +14,7 @@ Para executar o projeto localmente, consulte a seção "Execução local" do [RE
 | Carga de dados | GitHub Actions, toda segunda-feira às 06:17 (horário de Brasília) | Actions → Carga de dados |
 | Migrations | GitHub Actions, automático no merge com migration nova, ou manual | Actions → Migrations |
 | Verificação diária | GitHub Actions, todos os dias às 08:43 (horário de Brasília) | Actions → Verificação de produção |
+| Painel de acessos | Parte da interface, com dados da API | https://remedin.onrender.com/admin |
 
 A configuração dos serviços do Render está em [`render.yaml`](../render.yaml). Alterações nesse arquivo passam a valer após o merge na `main`.
 
@@ -86,6 +87,31 @@ Obrigatória sempre que a senha for exposta fora dos dois locais de configuraç�
 3. Render → `remedin-api` → Environment → editar `ConnectionStrings__Remedin` → salvar e publicar.
 
 Entre os passos 1 e 3, a API fica sem acesso ao banco. Execute os três passos em sequência.
+
+## Painel de acessos
+
+O painel em `/admin` usa um único usuário, configurado no Render, serviço `remedin-api`, em Environment ([ADR 0020](adr/0020-contagem-de-acessos-sem-dados-pessoais.md)):
+
+| Variável | Conteúdo |
+|---|---|
+| `Admin__Username` | Nome de usuário do painel |
+| `Admin__PasswordHash` | Hash da senha, no formato `pbkdf2-sha256$iterações$salt$hash` |
+
+Sem as duas variáveis, o painel recusa qualquer login.
+
+**Gerar o hash da senha.** O comando abaixo pede a senha sem exibi-la e imprime o hash. A senha não fica no histórico do terminal.
+
+```bash
+python3 -c "import hashlib,os,base64,getpass; s=os.urandom(16); p=getpass.getpass('Senha: ').encode(); print('pbkdf2-sha256\$100000\$'+base64.b64encode(s).decode()+'\$'+base64.b64encode(hashlib.pbkdf2_hmac('sha256',p,s,100000)).decode())"
+```
+
+Copie a linha impressa para `Admin__PasswordHash`, salve e publique o serviço. Nunca registre a senha em texto em issue, commit ou chat.
+
+**Trocar a senha.** Gere um novo hash e substitua o valor da variável. As sessões abertas continuam válidas até expirar, em no máximo 8 horas, ou até a próxima publicação da API.
+
+**Muitas tentativas.** Após 5 tentativas de login em 5 minutos, a API responde com status 429 e o painel pede para aguardar.
+
+**Execução local.** Defina as mesmas variáveis no terminal antes do `dotnet run`, por exemplo `export Admin__Username=admin` e `export Admin__PasswordHash='...'`, com o hash entre aspas simples.
 
 ## Resolução de problemas
 

@@ -1,0 +1,61 @@
+@layer components {
+  .chart {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .caption {
+    margin-block-end: var(--space-2xs);
+    color: var(--color-heading);
+    font-weight: 700;
+  }
+
+  .plot,
+  .axis {
+    display: grid;
+    grid-template-columns: repeat(30, minmax(0, 1fr));
+    column-gap: clamp(2px, 0.5vw, 6px);
+  }
+
+  .plot {
+    align-items: end;
+    block-size: clamp(8rem, 18vw, 12rem);
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  .bar,
+  .today,
+  .empty {
+    display: block;
+    min-block-size: 2px;
+    border-radius: 3px 3px 0 0;
+  }
+
+  .bar {
+    background-color: var(--color-accent-light);
+  }
+
+  .today {
+    background-color: var(--color-accent);
+  }
+
+  .empty {
+    background-color: var(--color-border-soft);
+  }
+
+  .label {
+    justify-self: center;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    white-space: nowrap;
+  }
+
+  .label[data-edge='start'] {
+    justify-self: start;
+  }
+
+  .label[data-edge='end'] {
+    justify-self: end;
+  }
+}

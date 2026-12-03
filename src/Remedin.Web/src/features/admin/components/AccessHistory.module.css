@@ -1,0 +1,44 @@
+@layer components {
+  .scroll {
+    overflow-x: auto;
+  }
+
+  .table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+
+  .table th {
+    padding-block: var(--space-2xs);
+    padding-inline: var(--space-xs);
+    border-block-end: var(--border-thin);
+    color: var(--color-text-muted);
+    font-weight: 700;
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  .table td {
+    padding-block: var(--space-2xs);
+    padding-inline: var(--space-xs);
+    border-block-end: 1px solid var(--color-border-soft);
+  }
+
+  .table td:first-child {
+    white-space: nowrap;
+  }
+
+  .table tbody tr:hover {
+    background-color: var(--color-canvas);
+  }
+
+  .table a {
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+
+  .empty {
+    color: var(--color-text-muted);
+  }
+}

@@ -45,6 +45,13 @@ export const router = createBrowserRouter([
         }),
         ErrorBoundary: ErrorPage,
       },
+      {
+        path: 'admin',
+        lazy: async () => ({
+          Component: (await import('@/features/admin/pages/AdminPage')).AdminPage,
+        }),
+        ErrorBoundary: ErrorPage,
+      },
       { path: '*', Component: NotFoundPage },
     ],
   },
